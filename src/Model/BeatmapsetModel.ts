@@ -19,22 +19,21 @@ export interface OszSizeRow {
     file_size: DbNumber | null;
 }
 
-export interface BeatmapRange {
+export type SearchOperator = '=' | '!=' | '>' | '>=' | '<' | '<=';
+
+export interface SearchCondition {
     column: string;
-    operator: '>=' | '<=';
-    value: number;
+    operator: SearchOperator;
+    value: number | string | boolean | Date;
+    kind?: 'exists' | 'array';
 }
 
 export interface SearchFilters {
     text: string | null;
-    beatmapsetId: number | null;
-    beatmapId: number | null;
     statuses: string[];
     modeColumns: string[];
-    video: boolean | null;
-    bpmMin: number | null;
-    bpmMax: number | null;
-    beatmapRanges: BeatmapRange[];
+    setConditions: SearchCondition[];
+    beatmapConditions: SearchCondition[];
     sortColumn: string;
     sortDirection: 'ASC' | 'DESC';
     page: number;
