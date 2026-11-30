@@ -1,5 +1,5 @@
 <a name="top"></a>
-# mirror.nekoha.moe v2.4.2
+# mirror.nekoha.moe v3.0.0
 
 REST API documentation for mirror.nekoha.moe
 
@@ -540,29 +540,23 @@ GET /api/search
 
 | Name     | Type       | Description                           |
 |----------|------------|---------------------------------------|
-| q | `String` | **optional** <p>Free-text search across title, artist, creator, tags, source</p> |
+| q | `String` | **optional** <p>Search text, can have filters like stars&gt;=6 or ranked&gt;=2015 Keys: stars, ar, cs, od, hp, length, drain, circles, sliders, spinners, combo, passes, map, diff, md5, id, user, track, pack, bpm, plays, favourites, diffs, rating, size, genre, language, submitted, ranked, updated, title, artist, creator, tags, source, status, mode</p> |
 | page | `Number` | **optional** <p>Page number (100 results per page)</p>_Default value: 1_<br> |
-| sort | `String` | **optional** <p>Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty</p> |
+| sort | `String` | **optional** <p>Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty, size, plays, rating</p> |
 | order | `String` | **optional** <p>Sort direction: asc / desc</p>_Default value: desc_<br> |
 | status | `String` | **optional** <p>Comma-separated status filter: ranked, approved, loved, qualified, pending, wip, graveyard</p> |
 | mode | `String` | **optional** <p>Comma-separated mode filter: osu, taiko, fruits, mania</p> |
 | id | `Number` | **optional** <p>Exact beatmapset ID lookup</p> |
 | map_id | `Number` | **optional** <p>Exact beatmap (difficulty) ID lookup</p> |
-| stars_min | `Number` | **optional** <p>Min difficulty rating (per-diff filter)</p> |
-| stars_max | `Number` | **optional** <p>Max difficulty rating (per-diff filter)</p> |
-| ar_min | `Number` | **optional** <p>Min approach rate</p> |
-| ar_max | `Number` | **optional** <p>Max approach rate</p> |
-| cs_min | `Number` | **optional** <p>Min circle size</p> |
-| cs_max | `Number` | **optional** <p>Max circle size</p> |
-| od_min | `Number` | **optional** <p>Min overall difficulty</p> |
-| od_max | `Number` | **optional** <p>Max overall difficulty</p> |
-| hp_min | `Number` | **optional** <p>Min drain rate</p> |
-| hp_max | `Number` | **optional** <p>Max drain rate</p> |
-| bpm_min | `Number` | **optional** <p>Min BPM (beatmapset level)</p> |
-| bpm_max | `Number` | **optional** <p>Max BPM (beatmapset level)</p> |
-| length_min | `Number` | **optional** <p>Min total length in seconds</p> |
-| length_max | `Number` | **optional** <p>Max total length in seconds</p> |
 | video | `String` | **optional** <p>Filter by video presence: &quot;true&quot; = has video, &quot;false&quot; = no video</p> |
+| storyboard | `String` | **optional** <p>true or false</p> |
+| nsfw | `String` | **optional** <p>true or false</p> |
+| spotlight | `String` | **optional** <p>true or false</p> |
+| scoreable | `String` | **optional** <p>true or false</p> |
+| unavailable | `String` | **optional** <p>Download disabled on osu!, true or false</p> |
+| deleted | `String` | **optional** <p>Deleted on osu!, true or false</p> |
+| lazer | `String` | **optional** <p>Has a lazer only difficulty, true or false</p> |
+| downloaded | `String` | **optional** <p>Stored on the mirror, true, false or any</p>_Default value: true_<br> |
 
 ### Examples
 
@@ -570,6 +564,12 @@ Basic search:
 
 ```curl
 curl "https://mirror.nekoha.moe/api/search?q=camellia&status=ranked&page=1"
+```
+
+With filters:
+
+```curl
+curl "https://mirror.nekoha.moe/api/search?q=camellia+stars>=6+ranked>=2015"
 ```
 
 With video filter:
