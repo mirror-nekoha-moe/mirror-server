@@ -346,7 +346,7 @@ export class SearchService {
         const q = readQueryString(query.q) ?? '';
         const tokens = q.match(/[^\s"]*"[^"]*"|\S+/g) ?? [];
         for (const token of tokens) {
-            const match = token.match(/^([a-z]+)(>=|<=|!=|>|<|=|:)(.+)$/i);
+            const match = token.match(/^([a-z][a-z0-9]*)(>=|<=|!=|>|<|=|:)(.+)$/i);
             if (!match) {
                 words.push(unquote(token));
                 continue;

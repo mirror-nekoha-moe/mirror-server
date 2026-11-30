@@ -117,10 +117,15 @@ export class BeatmapsetRepository {
             )`);
         }
 
+        let whereSql = '';
+        if (where.length > 0) {
+            whereSql = `WHERE ${where.join(' AND ')}`;
+        }
+
         const offset = (filters.page - 1) * SEARCH_PAGE_SIZE;
         const query = `
             SELECT * FROM ${beatmapsetTable}
-            WHERE ${where.join(' AND ')}
+            ${whereSql}
             ORDER BY ${filters.sortColumn} ${filters.sortDirection} NULLS LAST
             LIMIT ${SEARCH_PAGE_SIZE} OFFSET ${offset}
         `;

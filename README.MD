@@ -1,5 +1,5 @@
 <a name="top"></a>
-# mirror.nekoha.moe v3.0.0
+# mirror.nekoha.moe v3.0.1
 
 REST API documentation for mirror.nekoha.moe
 
