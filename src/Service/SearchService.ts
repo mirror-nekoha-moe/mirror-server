@@ -6,62 +6,122 @@ import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
 import { BeatmapRepository } from '@Repository/BeatmapRepository';
 import { BeatmapsetView, BeatmapsetJson } from '@View/BeatmapsetView';
 import { BeatmapRow } from '@Model/BeatmapModel';
-import { BeatmapRange, SearchFilters } from '@Model/BeatmapsetModel';
+import { SearchCondition, SearchFilters, SearchOperator } from '@Model/BeatmapsetModel';
 
 const VALID_STATUSES = ['ranked', 'approved', 'loved', 'pending', 'graveyard', 'wip', 'qualified'];
 
 const MODE_COLUMNS = new Map<string, string>([
-    ['osu', 'mode_osu_count'],
-    ['taiko', 'mode_taiko_count'],
-    ['fruits', 'mode_fruits_count'],
-    ['catch', 'mode_fruits_count'],
-    ['mania', 'mode_mania_count'],
+    ['osu', 'mode_osu_count']
+    ,['taiko', 'mode_taiko_count']
+    ,['fruits', 'mode_fruits_count']
+    ,['catch', 'mode_fruits_count']
+    ,['mania', 'mode_mania_count']
 ]);
 
-// goes straight into ORDER BY
 const SORT_COLUMNS = new Map<string, string>([
-    ['id', 'id'],
-    ['title', 'title'],
-    ['artist', 'artist'],
-    ['creator', 'creator'],
-    ['bpm', 'bpm'],
-    ['updated', 'last_updated'],
-    ['ranked', 'ranked_date'],
-    ['submitted', 'submitted_date'],
-    ['favourites', 'favourite_count'],
-    ['difficulty', 'beatmap_count'],
+    ['id', 'id']
+    ,['title', 'title']
+    ,['artist', 'artist']
+    ,['creator', 'creator']
+    ,['bpm', 'bpm']
+    ,['updated', 'last_updated']
+    ,['ranked', 'ranked_date']
+    ,['submitted', 'submitted_date']
+    ,['favourites', 'favourite_count']
+    ,['difficulty', 'beatmap_count']
+    ,['size', 'file_size']
+    ,['plays', 'playcount']
+    ,['rating', 'rating']
 ]);
 
-// [query param, beatmap column, operator]
-const BEATMAP_RANGE_PARAMS: [string, string, '>=' | '<='][] = [
-    ['stars_min', 'difficulty_rating', '>='],
-    ['stars_max', 'difficulty_rating', '<='],
-    ['ar_min', 'ar', '>='],
-    ['ar_max', 'ar', '<='],
-    ['cs_min', 'cs', '>='],
-    ['cs_max', 'cs', '<='],
-    ['od_min', 'accuracy', '>='],
-    ['od_max', 'accuracy', '<='],
-    ['hp_min', 'drain', '>='],
-    ['hp_max', 'drain', '<='],
-    ['length_min', 'total_length', '>='],
-    ['length_max', 'total_length', '<='],
+// [query param, table, column, value type]
+const BOOL_PARAMS: [string, 'set' | 'beatmap', string, 'bool' | 'exists'][] = [
+    ['video', 'set', 'video', 'bool']
+    ,['storyboard', 'set', 'storyboard', 'bool']
+    ,['nsfw', 'set', 'nsfw', 'bool']
+    ,['spotlight', 'set', 'spotlight', 'bool']
+    ,['scoreable', 'set', 'is_scoreable', 'bool']
+    ,['unavailable', 'set', 'download_disabled', 'bool']
+    ,['deleted', 'set', 'deleted_at', 'exists']
+    ,['downloaded', 'set', 'downloaded', 'bool']
+    ,['lazer', 'beatmap', 'lazer_only', 'bool']
 ];
+
+// [table, column, value type]
+const SEARCH_KEYS = new Map<string, ['set' | 'beatmap', string, 'number' | 'date' | 'array' | 'text']>([
+    ['id', ['set', 'id', 'number']]
+    ,['user', ['set', 'user_id', 'number']]
+    ,['track', ['set', 'track_id', 'number']]
+    ,['pack', ['set', 'pack_tags', 'array']]
+    ,['bpm', ['set', 'bpm', 'number']]
+    ,['favourites', ['set', 'favourite_count', 'number']]
+    ,['plays', ['set', 'playcount', 'number']]
+    ,['diffs', ['set', 'beatmap_count', 'number']]
+    ,['rating', ['set', 'rating', 'number']]
+    ,['size', ['set', 'file_size', 'number']]
+    ,['genre', ['set', 'genre_id', 'number']]
+    ,['language', ['set', 'language_id', 'number']]
+    ,['submitted', ['set', 'submitted_date', 'date']]
+    ,['ranked', ['set', 'ranked_date', 'date']]
+    ,['updated', ['set', 'last_updated', 'date']]
+    ,['title', ['set', 'title', 'text']]
+    ,['artist', ['set', 'artist', 'text']]
+    ,['creator', ['set', 'creator', 'text']]
+    ,['tags', ['set', 'tags', 'text']]
+    ,['source', ['set', 'source', 'text']]
+    ,['map', ['beatmap', 'id', 'number']]
+    ,['stars', ['beatmap', 'difficulty_rating', 'number']]
+    ,['ar', ['beatmap', 'ar', 'number']]
+    ,['cs', ['beatmap', 'cs', 'number']]
+    ,['od', ['beatmap', 'accuracy', 'number']]
+    ,['hp', ['beatmap', 'drain', 'number']]
+    ,['length', ['beatmap', 'total_length', 'number']]
+    ,['drain', ['beatmap', 'hit_length', 'number']]
+    ,['passes', ['beatmap', 'passcount', 'number']]
+    ,['circles', ['beatmap', 'count_circles', 'number']]
+    ,['sliders', ['beatmap', 'count_sliders', 'number']]
+    ,['spinners', ['beatmap', 'count_spinners', 'number']]
+    ,['combo', ['beatmap', 'max_combo', 'number']]
+    ,['diff', ['beatmap', 'version', 'text']]
+    ,['md5', ['beatmap', 'checksum', 'text']]
+]);
+
+const GENRES = new Map<string, number>([
+    ['unspecified', 1]
+    ,['videogame', 2]
+    ,['anime', 3]
+    ,['rock', 4]
+    ,['pop', 5]
+    ,['other', 6]
+    ,['novelty', 7]
+    ,['hiphop', 9]
+    ,['electronic', 10]
+    ,['metal', 11]
+    ,['classical', 12]
+    ,['folk', 13]
+    ,['jazz', 14]
+]);
+
+const LANGUAGES = new Map<string, number>([
+    ['unspecified', 1]
+    ,['english', 2]
+    ,['japanese', 3]
+    ,['chinese', 4]
+    ,['instrumental', 5]
+    ,['korean', 6]
+    ,['french', 7]
+    ,['german', 8]
+    ,['swedish', 9]
+    ,['spanish', 10]
+    ,['italian', 11]
+    ,['russian', 12]
+    ,['polish', 13]
+    ,['other', 14]
+]);
+
 
 export interface SearchResponse {
     beatmapsets: BeatmapsetJson[];
-}
-
-function parseFloatOrNull(value: unknown): number | null {
-    const text = readQueryString(value);
-    if (text === undefined || text === '') {
-        return null;
-    }
-    const number = parseFloat(text);
-    if (isNaN(number)) {
-        return null;
-    }
-    return number;
 }
 
 function parseIntOrNull(value: unknown): number | null {
@@ -86,6 +146,116 @@ function splitList(value: unknown): string[] {
         items.push(part.trim().toLowerCase());
     }
     return items;
+}
+
+function unquote(text: string): string {
+    if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+        return text.slice(1, -1);
+    }
+    return text;
+}
+
+function parseBoolean(text: string): boolean | null {
+    if (text === 'true') {
+        return true;
+    }
+    if (text === 'false') {
+        return false;
+    }
+    return null;
+}
+
+function parseDateRange(text: string): { start: Date; end: Date } | null {
+    const match = text.match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+    if (!match) {
+        return null;
+    }
+
+    const year = Number(match[1]);
+    if (match[2] === undefined) {
+        return { start: new Date(Date.UTC(year, 0, 1)), end: new Date(Date.UTC(year + 1, 0, 1)) };
+    }
+
+    const month = Number(match[2]) - 1;
+    if (match[3] === undefined) {
+        return { start: new Date(Date.UTC(year, month, 1)), end: new Date(Date.UTC(year, month + 1, 1)) };
+    }
+
+    const day = Number(match[3]);
+    return { start: new Date(Date.UTC(year, month, day)), end: new Date(Date.UTC(year, month, day + 1)) };
+}
+
+function dateConditions(column: string, operator: SearchOperator, text: string): SearchCondition[] {
+    const range = parseDateRange(text);
+    if (range === null) {
+        return [];
+    }
+
+    if (operator === '=') {
+        return [
+            { column, operator: '>=', value: range.start },
+            { column, operator: '<', value: range.end },
+        ];
+    }
+    if (operator === '>') {
+        return [{ column, operator: '>=', value: range.end }];
+    }
+    if (operator === '>=') {
+        return [{ column, operator: '>=', value: range.start }];
+    }
+    if (operator === '<') {
+        return [{ column, operator: '<', value: range.start }];
+    }
+    if (operator === '<=') {
+        return [{ column, operator: '<', value: range.end }];
+    }
+    return [];
+}
+
+function numberValue(key: string, text: string): number | null {
+    if (key === 'genre' && GENRES.has(text.toLowerCase())) {
+        return GENRES.get(text.toLowerCase())!;
+    }
+    if (key === 'language' && LANGUAGES.has(text.toLowerCase())) {
+        return LANGUAGES.get(text.toLowerCase())!;
+    }
+
+    const number = parseFloat(text);
+    if (isNaN(number)) {
+        return null;
+    }
+    if (key === 'size') {
+        // MB
+        return number * 1024 * 1024;
+    }
+    return number;
+}
+
+function keyConditions(key: string, operator: SearchOperator, valueText: string): SearchCondition[] {
+    const searchKey = SEARCH_KEYS.get(key);
+    if (!searchKey) {
+        return [];
+    }
+
+    const column = searchKey[1];
+    const type = searchKey[2];
+    if (type === 'number') {
+        const value = numberValue(key, valueText);
+        if (value === null) {
+            return [];
+        }
+        return [{ column, operator, value }];
+    }
+    if (type === 'date') {
+        return dateConditions(column, operator, valueText);
+    }
+    if (operator !== '=' && operator !== '!=') {
+        return [];
+    }
+    if (type === 'array') {
+        return [{ column, operator, value: valueText.toUpperCase(), kind: 'array' }];
+    }
+    return [{ column, operator, value: valueText }];
 }
 
 export class SearchService {
@@ -138,14 +308,91 @@ export class SearchService {
     }
 
     private static parseFilters(query: ParsedQs): SearchFilters {
+        const statusList = splitList(query.status);
+        const modeList = splitList(query.mode);
+        const setConditions: SearchCondition[] = [];
+        const beatmapConditions: SearchCondition[] = [];
+
+        const setId = parseIntOrNull(query.id);
+        if (setId !== null) {
+            setConditions.push({ column: 'id', operator: '=', value: setId });
+        }
+        const mapId = parseIntOrNull(query.map_id);
+        if (mapId !== null) {
+            beatmapConditions.push({ column: 'id', operator: '=', value: mapId });
+        }
+        for (const [param, table, column, type] of BOOL_PARAMS) {
+            const value = parseBoolean(readQueryString(query[param]) ?? '');
+            if (value === null) {
+                continue;
+            }
+            const condition: SearchCondition = { column, operator: '=', value };
+            if (type === 'exists') {
+                condition.kind = 'exists';
+            }
+            if (table === 'set') {
+                setConditions.push(condition);
+            } else {
+                beatmapConditions.push(condition);
+            }
+        }
+
+        // downloaded=any turns this off
+        if (query.downloaded === undefined) {
+            setConditions.push({ column: 'downloaded', operator: '=', value: true });
+        }
+
+        const words = [];
+        const q = readQueryString(query.q) ?? '';
+        const tokens = q.match(/[^\s"]*"[^"]*"|\S+/g) ?? [];
+        for (const token of tokens) {
+            const match = token.match(/^([a-z]+)(>=|<=|!=|>|<|=|:)(.+)$/i);
+            if (!match) {
+                words.push(unquote(token));
+                continue;
+            }
+
+            const key = match[1].toLowerCase();
+            let operator = match[2] as SearchOperator | ':';
+            if (operator === ':') {
+                operator = '=';
+            }
+            const valueText = unquote(match[3]);
+
+            if (key === 'status' && operator === '=') {
+                statusList.push(...splitList(valueText));
+                continue;
+            }
+            if (key === 'mode' && operator === '=') {
+                modeList.push(...splitList(valueText));
+                continue;
+            }
+
+            const searchKey = SEARCH_KEYS.get(key);
+            if (!searchKey) {
+                words.push(unquote(token));
+                continue;
+            }
+
+            const conditions = keyConditions(key, operator, valueText);
+            if (conditions.length === 0) {
+                words.push(unquote(token));
+                continue;
+            }
+            if (searchKey[0] === 'set') {
+                setConditions.push(...conditions);
+            } else {
+                beatmapConditions.push(...conditions);
+            }
+        }
+
         let text: string | null = null;
-        const q = readQueryString(query.q);
-        if (q) {
-            text = q;
+        if (words.length > 0) {
+            text = words.join(' ');
         }
 
         const statuses = [];
-        for (const status of splitList(query.status)) {
+        for (const status of statusList) {
             if (VALID_STATUSES.includes(status)) {
                 statuses.push(status);
             }
@@ -153,26 +400,10 @@ export class SearchService {
 
         // fruits and catch are the same column
         const modeColumns = new Set<string>();
-        for (const mode of splitList(query.mode)) {
+        for (const mode of modeList) {
             const column = MODE_COLUMNS.get(mode);
             if (column) {
                 modeColumns.add(column);
-            }
-        }
-
-        let video: boolean | null = null;
-        if (query.video === 'true') {
-            video = true;
-        }
-        if (query.video === 'false') {
-            video = false;
-        }
-
-        const beatmapRanges: BeatmapRange[] = [];
-        for (const [param, column, operator] of BEATMAP_RANGE_PARAMS) {
-            const value = parseFloatOrNull(query[param]);
-            if (value !== null) {
-                beatmapRanges.push({ column, operator, value });
             }
         }
 
@@ -194,14 +425,10 @@ export class SearchService {
 
         return {
             text,
-            beatmapsetId: parseIntOrNull(query.id),
-            beatmapId: parseIntOrNull(query.map_id),
             statuses,
             modeColumns: Array.from(modeColumns),
-            video,
-            bpmMin: parseFloatOrNull(query.bpm_min),
-            bpmMax: parseFloatOrNull(query.bpm_max),
-            beatmapRanges,
+            setConditions,
+            beatmapConditions,
             sortColumn,
             sortDirection,
             page,

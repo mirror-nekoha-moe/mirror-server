@@ -1,9 +1,48 @@
 import { Database } from '@Core/Database/Connection';
 import { Environment } from '@Bootstrap/Environment';
-import { BeatmapsetRow, OszSizeRow, SearchFilters } from '@Model/BeatmapsetModel';
+import { BeatmapsetRow, OszSizeRow, SearchCondition, SearchFilters } from '@Model/BeatmapsetModel';
 
 const SEARCH_PAGE_SIZE = 100;
-const TEXT_SEARCH_COLUMNS = ['title', 'artist', 'creator', 'tags', 'source'];
+const TEXT_SEARCH_COLUMNS = ['title', 'artist', 'title_unicode', 'artist_unicode', 'creator', 'tags', 'source'];
+
+function conditionSql(column: string, condition: SearchCondition, addParam: (value: unknown) => string): string {
+    const value = condition.value;
+
+    if (typeof value === 'boolean') {
+        let wanted = value;
+        if (condition.operator === '!=') {
+            wanted = !value;
+        }
+        if (condition.kind === 'exists') {
+            if (wanted) {
+                return `${column} IS NOT NULL`;
+            }
+            return `${column} IS NULL`;
+        }
+        if (wanted) {
+            return `${column} IS TRUE`;
+        }
+        return `${column} IS NOT TRUE`;
+    }
+
+    if (condition.kind === 'array') {
+        const placeholder = addParam(value);
+        if (condition.operator === '!=') {
+            return `(${column} ? ${placeholder}) IS NOT TRUE`;
+        }
+        return `${column} ? ${placeholder}`;
+    }
+
+    if (typeof value === 'string') {
+        const placeholder = addParam(`%${value}%`);
+        if (condition.operator === '!=') {
+            return `${column} NOT ILIKE ${placeholder}`;
+        }
+        return `${column} ILIKE ${placeholder}`;
+    }
+
+    return `${column} ${condition.operator} ${addParam(value)}`;
+}
 
 export class BeatmapsetRepository {
     static async getById(id: number): Promise<BeatmapsetRow | null> {
@@ -33,7 +72,7 @@ export class BeatmapsetRepository {
         const beatmapsetTable = Environment.env.TABLE_BEATMAPSET;
         const beatmapTable = Environment.env.TABLE_BEATMAP;
 
-        const where = ['downloaded = true'];
+        const where = [];
         const values: unknown[] = [];
 
         const addParam = (value: unknown): string => {
@@ -50,10 +89,6 @@ export class BeatmapsetRepository {
             where.push(`(${textClauses.join(' OR ')})`);
         }
 
-        if (filters.beatmapsetId !== null) {
-            where.push(`id = ${addParam(filters.beatmapsetId)}`);
-        }
-
         if (filters.statuses.length > 0) {
             where.push(`status = ANY(${addParam(filters.statuses)})`);
         }
@@ -66,27 +101,14 @@ export class BeatmapsetRepository {
             where.push(`(${modeClauses.join(' OR ')})`);
         }
 
-        if (filters.video === true) {
-            where.push('video = true');
-        }
-        if (filters.video === false) {
-            where.push('(video = false OR video IS NULL)');
-        }
-
-        if (filters.bpmMin !== null) {
-            where.push(`bpm >= ${addParam(filters.bpmMin)}`);
-        }
-        if (filters.bpmMax !== null) {
-            where.push(`bpm <= ${addParam(filters.bpmMax)}`);
+        for (const condition of filters.setConditions) {
+            where.push(conditionSql(condition.column, condition, addParam));
         }
 
         // all difficulty filters have to hit the same beatmap
         const beatmapFilters = [];
-        for (const range of filters.beatmapRanges) {
-            beatmapFilters.push(`bm.${range.column} ${range.operator} ${addParam(range.value)}`);
-        }
-        if (filters.beatmapId !== null) {
-            beatmapFilters.push(`bm.id = ${addParam(filters.beatmapId)}`);
+        for (const condition of filters.beatmapConditions) {
+            beatmapFilters.push(conditionSql(`bm.${condition.column}`, condition, addParam));
         }
         if (beatmapFilters.length > 0) {
             where.push(`EXISTS (
@@ -99,7 +121,7 @@ export class BeatmapsetRepository {
         const query = `
             SELECT * FROM ${beatmapsetTable}
             WHERE ${where.join(' AND ')}
-            ORDER BY ${filters.sortColumn} ${filters.sortDirection}
+            ORDER BY ${filters.sortColumn} ${filters.sortDirection} NULLS LAST
             LIMIT ${SEARCH_PAGE_SIZE} OFFSET ${offset}
         `;
 

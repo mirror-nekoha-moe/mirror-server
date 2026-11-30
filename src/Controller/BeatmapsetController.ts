@@ -115,33 +115,32 @@ export class BeatmapsetController {
      * @apiName search
      * @apiGroup Beatmapset
      * @apiDescription Full beatmapset search with text, status, mode, difficulty, and metadata filters. Returns 100 results per page with embedded beatmaps array. Cached in Redis.
-     * @apiParam {String}  [q]           Free-text search across title, artist, creator, tags, source
+     * @apiParam {String}  [q]           Search text, can have filters like stars>=6 or ranked>=2015
+     *     Keys: stars, ar, cs, od, hp, length, drain, circles, sliders, spinners, combo, passes, map, diff, md5,
+     *     id, user, track, pack, bpm, plays, favourites, diffs, rating, size, genre, language,
+     *     submitted, ranked, updated, title, artist, creator, tags, source, status, mode
      * @apiParam {Number}  [page=1]      Page number (100 results per page)
-     * @apiParam {String}  [sort]        Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty
+     * @apiParam {String}  [sort]        Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty, size, plays, rating
      * @apiParam {String}  [order=desc]  Sort direction: asc / desc
      * @apiParam {String}  [status]      Comma-separated status filter: ranked, approved, loved, qualified, pending, wip, graveyard
      * @apiParam {String}  [mode]        Comma-separated mode filter: osu, taiko, fruits, mania
      * @apiParam {Number}  [id]          Exact beatmapset ID lookup
      * @apiParam {Number}  [map_id]      Exact beatmap (difficulty) ID lookup
-     * @apiParam {Number}  [stars_min]   Min difficulty rating (per-diff filter)
-     * @apiParam {Number}  [stars_max]   Max difficulty rating (per-diff filter)
-     * @apiParam {Number}  [ar_min]      Min approach rate
-     * @apiParam {Number}  [ar_max]      Max approach rate
-     * @apiParam {Number}  [cs_min]      Min circle size
-     * @apiParam {Number}  [cs_max]      Max circle size
-     * @apiParam {Number}  [od_min]      Min overall difficulty
-     * @apiParam {Number}  [od_max]      Max overall difficulty
-     * @apiParam {Number}  [hp_min]      Min drain rate
-     * @apiParam {Number}  [hp_max]      Max drain rate
-     * @apiParam {Number}  [bpm_min]     Min BPM (beatmapset level)
-     * @apiParam {Number}  [bpm_max]     Max BPM (beatmapset level)
-     * @apiParam {Number}  [length_min]  Min total length in seconds
-     * @apiParam {Number}  [length_max]  Max total length in seconds
      * @apiParam {String}  [video]       Filter by video presence: "true" = has video, "false" = no video
+     * @apiParam {String}  [storyboard]  true or false
+     * @apiParam {String}  [nsfw]        true or false
+     * @apiParam {String}  [spotlight]   true or false
+     * @apiParam {String}  [scoreable]   true or false
+     * @apiParam {String}  [unavailable] Download disabled on osu!, true or false
+     * @apiParam {String}  [deleted]     Deleted on osu!, true or false
+     * @apiParam {String}  [lazer]       Has a lazer only difficulty, true or false
+     * @apiParam {String}  [downloaded=true] Stored on the mirror, true, false or any
      * @apiSuccess {Object[]} beatmapsets List of beatmapsets, each with a nested beatmaps array
      * @apiError 500 Internal server error
      * @apiExample {curl} Basic search:
      *     curl "https://mirror.nekoha.moe/api/search?q=camellia&status=ranked&page=1"
+     * @apiExample {curl} With filters:
+     *     curl "https://mirror.nekoha.moe/api/search?q=camellia+stars>=6+ranked>=2015"
      * @apiExample {curl} With video filter:
      *     curl "https://mirror.nekoha.moe/api/search?video=true&status=ranked"
      */
