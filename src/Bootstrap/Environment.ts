@@ -24,6 +24,7 @@ const REQUIRED_VARS = [
     // Settings
     'STORAGE_DIR',
     'ARCHIVE_DIR',
+    'LOG_DIR',
     'PORT',
 ];
 
@@ -50,6 +51,7 @@ export interface EnvType {
 
     STORAGE_DIR: string;
     ARCHIVE_DIR: string;
+    LOG_DIR: string;
     STREAM_CHUNK_SIZE_KB: number;
     PORT: number;
     DOMAIN: string;
@@ -116,6 +118,7 @@ export class Environment {
 
             STORAGE_DIR: readString('STORAGE_DIR'),
             ARCHIVE_DIR: readString('ARCHIVE_DIR'),
+            LOG_DIR: readString('LOG_DIR'),
             STREAM_CHUNK_SIZE_KB: readNumber('STREAM_CHUNK_SIZE_KB', 4096),
             PORT: readNumber('PORT', 30727),
             DOMAIN: readString('DOMAIN'),

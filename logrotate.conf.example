@@ -1,0 +1,11 @@
+# copy to /etc/logrotate.d/mirror-server
+/path/to/mirror.nekoha.moe/logs/*.log {
+    su user group
+    daily
+    rotate 30
+    dateext
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
