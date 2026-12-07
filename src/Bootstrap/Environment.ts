@@ -26,6 +26,7 @@ const REQUIRED_VARS = [
     'ARCHIVE_DIR',
     'LOG_DIR',
     'PORT',
+    'METRICS_PORT',
 ];
 
 export interface EnvType {
@@ -54,6 +55,7 @@ export interface EnvType {
     LOG_DIR: string;
     STREAM_CHUNK_SIZE_KB: number;
     PORT: number;
+    METRICS_PORT: number;
     DOMAIN: string;
     DISCORD_REQUEST_WEBHOOK_URL: string;
 
@@ -121,6 +123,7 @@ export class Environment {
             LOG_DIR: readString('LOG_DIR'),
             STREAM_CHUNK_SIZE_KB: readNumber('STREAM_CHUNK_SIZE_KB', 4096),
             PORT: readNumber('PORT', 30727),
+            METRICS_PORT: readNumber('METRICS_PORT', 30728),
             DOMAIN: readString('DOMAIN'),
             DISCORD_REQUEST_WEBHOOK_URL: readString('DISCORD_REQUEST_WEBHOOK_URL'),
 

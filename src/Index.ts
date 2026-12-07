@@ -5,6 +5,7 @@ import { Environment } from '@Bootstrap/Environment';
 async function startPrimary(): Promise<void> {
     const { SchemaUpdater } = await import('@Core/Database/SchemaUpdater');
     const { BeatmapsetEventService } = await import('@Service/BeatmapsetEventService');
+    const { MetricsServer } = await import('@Core/Http/MetricsServer');
 
     console.log(`[ mirror-server - v${process.env.npm_package_version} ]`);
     console.log(`Primary process ${process.pid}`);
@@ -22,6 +23,7 @@ async function startPrimary(): Promise<void> {
     });
 
     BeatmapsetEventService.start();
+    MetricsServer.start();
 
 }
 
