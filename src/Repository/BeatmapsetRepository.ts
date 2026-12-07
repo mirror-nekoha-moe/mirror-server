@@ -122,11 +122,17 @@ export class BeatmapsetRepository {
             whereSql = `WHERE ${where.join(' AND ')}`;
         }
 
+        // pkey cant do DESC NULLS LAST and id is never null anyway
+        let nullsOrder = 'NULLS LAST';
+        if (filters.sortColumn === 'id') {
+            nullsOrder = '';
+        }
+
         const offset = (filters.page - 1) * SEARCH_PAGE_SIZE;
         const query = `
             SELECT * FROM ${beatmapsetTable}
             ${whereSql}
-            ORDER BY ${filters.sortColumn} ${filters.sortDirection} NULLS LAST
+            ORDER BY ${filters.sortColumn} ${filters.sortDirection} ${nullsOrder}
             LIMIT ${SEARCH_PAGE_SIZE} OFFSET ${offset}
         `;
 
