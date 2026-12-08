@@ -53,26 +53,6 @@ export class BeatmapsetRepository {
         return res.rows[0] ?? null;
     }
 
-    static async getLatestRanked(): Promise<BeatmapsetRow | null> {
-        const res = await Database.query<BeatmapsetRow>(`
-            SELECT * FROM ${Environment.env.TABLE_BEATMAPSET}
-            WHERE status IN ('ranked', 'approved', 'loved')
-            ORDER BY ranked_date DESC NULLS LAST
-            LIMIT 1
-        `);
-        return res.rows[0] ?? null;
-    }
-
-    static async getLatestDownloaded(): Promise<BeatmapsetRow | null> {
-        const res = await Database.query<BeatmapsetRow>(`
-            SELECT * FROM ${Environment.env.TABLE_BEATMAPSET}
-            WHERE downloaded IS TRUE
-            ORDER BY last_updated DESC NULLS LAST
-            LIMIT 1
-        `);
-        return res.rows[0] ?? null;
-    }
-
     static async getOszSize(id: number): Promise<OszSizeRow | null> {
         const res = await Database.query<OszSizeRow>(
             `SELECT id, file_size FROM ${Environment.env.TABLE_BEATMAPSET} WHERE id = $1`,

@@ -1,15 +1,12 @@
 import { Cache } from '@Core/Cache/Cache';
 import { Environment } from '@Bootstrap/Environment';
 import { StatsRepository } from '@Repository/StatsRepository';
-import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
 import { StatsRow, DownloadStatsRow, ApiRequestStatsRow, ApiCallRow } from '@Model/StatsModel';
 import { toNum } from '@View/Format';
-import { StatusView, StatusJson } from '@View/StatusView';
 
 const API_CALL_WINDOW_MS = 6 * 60 * 60 * 1000;
 const API_CALL_CACHE_SECONDS = 30;
 const API_REQUEST_CACHE_SECONDS = 60;
-const STATUS_CACHE_SECONDS = 60;
 
 export interface DataServed {
     download_bytes: number;
@@ -101,21 +98,6 @@ export class StatsService {
 
         const payload = { v1, v2 };
         await Cache.setJson(cacheKey, payload, API_CALL_CACHE_SECONDS);
-        return payload;
-    }
-
-    static async getStatus(): Promise<StatusJson> {
-        const cacheKey = 'status';
-        const cached = await Cache.getJson<StatusJson>(cacheKey);
-        if (cached) {
-            return cached;
-        }
-
-        const latestRanked = await BeatmapsetRepository.getLatestRanked();
-        const latestDownloaded = await BeatmapsetRepository.getLatestDownloaded();
-
-        const payload = StatusView.render(latestRanked, latestDownloaded);
-        await Cache.setJson(cacheKey, payload, STATUS_CACHE_SECONDS);
         return payload;
     }
 }

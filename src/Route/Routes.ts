@@ -44,7 +44,6 @@ export function registerRoutes(app: Express): void {
     app.get('/api/api-requests-per-second', handle(StatsController.getRequestsPerSecond, 'Failed to fetch requests per second'));
     app.get('/api/data-served', handle(StatsController.getDataServed, 'Failed to fetch data served'));
     app.get('/api/api-call-stats', handle(StatsController.getApiCallStats, 'Failed to fetch API call stats'));
-    app.get('/api/status', handle(StatsController.getStatus, 'Failed to fetch status'));
 
     // Requests
     app.get('/api/request', handle(RequestController.listRequests, 'Failed to fetch requests'));
