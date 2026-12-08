@@ -25,7 +25,7 @@ function findBeatmapId(osuFile: OsuFile): number | null {
 
 export class FileController {
     /**
-     * @api {get} /api/download/:id Download a beatmapset (.osz file)
+     * @api {get} /api/beatmapsets/:id/download Download a beatmapset (.osz file)
      * @apiName download
      * @apiGroup File
      * @apiDescription Streams the .osz archive of the beatmapset.
@@ -37,9 +37,9 @@ export class FileController {
      * @apiError 410 Beatmapset unavailable (missing audio/DMCA takedown, NOTIFY ME TO FIX THIS SET)
      * @apiError 500 Internal server error, or archive/repack failure
      * @apiExample {curl} Download with video (default):
-     *     curl -OJ https://mirror.nekoha.moe/api/download/12345
+     *     curl -OJ https://mirror.nekoha.moe/api/beatmapsets/12345/download
      * @apiExample {curl} Download without video:
-     *     curl -OJ "https://mirror.nekoha.moe/api/download/12345?noVideo=1"
+     *     curl -OJ "https://mirror.nekoha.moe/api/beatmapsets/12345/download?noVideo=1"
      */
     static async download(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);

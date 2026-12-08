@@ -24,7 +24,7 @@ export class EventSocket {
      * @apiSuccess {String} source     events or beatmapset_events
      * @apiSuccess {String} type       osu! event type
      * @apiSuccess {Object} event      osu! event
-     * @apiSuccess {Object} beatmapset Beatmapset with beatmaps (see /api/beatmapset/:id for structure), null for events without a beatmapset
+     * @apiSuccess {Object} beatmapset Beatmapset with beatmaps (see /api/beatmapsets/:id for structure), null for events without a beatmapset
      * @apiExample {js} Example usage:
      *     const ws = new WebSocket('wss://mirror.nekoha.moe/api/event');
      */
@@ -37,7 +37,7 @@ export class EventSocket {
      * @apiSuccess {String} source     events or beatmapset_events
      * @apiSuccess {String} type       osu! event type
      * @apiSuccess {Object} event      osu! event
-     * @apiSuccess {Object} beatmapset Beatmapset with beatmaps (see /api/beatmapset/:id for structure)
+     * @apiSuccess {Object} beatmapset Beatmapset with beatmaps (see /api/beatmapsets/:id for structure)
      * @apiExample {js} Example usage:
      *     const ws = new WebSocket('wss://mirror.nekoha.moe/api/event/beatmapset');
      */

@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
-import { parseId, sendError } from '@Core/Http/Http';
+import { parseId, readQueryString, sendError } from '@Core/Http/Http';
 import { BeatmapService } from '@Service/BeatmapService';
 
 export class BeatmapController {
     /**
-     * @api {get} /api/beatmap/:id Get beatmap metadata
+     * @api {get} /api/beatmaps/:id Get beatmap metadata
      * @apiName beatmap
      * @apiGroup Beatmap
      * @apiDescription Returns full metadata for a single beatmap. Cached in Redis.
@@ -43,12 +43,12 @@ export class BeatmapController {
      * @apiSuccess {Number[]} failtimes.fail
      * @apiSuccess {Object[]} owners            Difficulty owners (id, username)
      * @apiSuccess {Number}  current_user_playcount Always 0
-     * @apiSuccess {Object}  beatmapset         Parent beatmapset without beatmaps (see /api/beatmapset/:id for structure)
+     * @apiSuccess {Object}  beatmapset         Parent beatmapset without beatmaps (see /api/beatmapsets/:id for structure)
      * @apiError 400 Invalid beatmap ID (must be a positive number)
      * @apiError 404 Beatmap not found
      * @apiError 500 Internal server error
      * @apiExample {curl} Example usage:
-     *     curl https://mirror.nekoha.moe/api/beatmap/123456
+     *     curl https://mirror.nekoha.moe/api/beatmaps/123456
      */
     static async getBeatmap(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);
@@ -67,19 +67,19 @@ export class BeatmapController {
     }
 
     /**
-     * @api {get} /api/md5/:checksum Get beatmap metadata by checksum
-     * @apiName beatmap-md5
+     * @api {get} /api/beatmaps/lookup Get beatmap metadata by checksum
+     * @apiName beatmap-lookup
      * @apiGroup Beatmap
      * @apiDescription Returns full metadata for a single beatmap. Cached in Redis.
-     * @apiParam {String} checksum MD5 checksum of the .osu file
+     * @apiQuery {String} checksum MD5 checksum of the .osu file
      * @apiError 400 Invalid checksum (must be 32 hex characters)
      * @apiError 404 Beatmap not found
      * @apiError 500 Internal server error
      * @apiExample {curl} Example usage:
-     *     curl https://mirror.nekoha.moe/api/md5/233f55099932d0696a3ef192041bc30d
+     *     curl "https://mirror.nekoha.moe/api/beatmaps/lookup?checksum=233f55099932d0696a3ef192041bc30d"
      */
     static async getBeatmapByChecksum(req: Request, res: Response): Promise<void> {
-        const checksum = req.params.checksum.toLowerCase();
+        const checksum = (readQueryString(req.query.checksum) ?? '').toLowerCase();
         if (!/^[0-9a-f]{32}$/.test(checksum)) {
             sendError(res, 400, 'Invalid checksum. Must be 32 hex characters.');
             return;

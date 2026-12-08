@@ -5,7 +5,7 @@ import { SearchService } from '@Service/SearchService';
 
 export class BeatmapsetController {
     /**
-     * @api {get} /api/beatmapset/:id Get beatmapset metadata
+     * @api {get} /api/beatmapsets/:id Get beatmapset metadata
      * @apiName beatmapset
      * @apiGroup Beatmapset
      * @apiDescription Returns full metadata for a single beatmapset. Cached in Redis.
@@ -68,7 +68,7 @@ export class BeatmapsetController {
      * // download_disabled is not reliable, mirror stores its own state
      * @apiSuccess {Boolean}  availability.download_disabled
      * @apiSuccess {String}   availability.more_information
-     * @apiSuccess {Object[]} beatmaps                Array of beatmaps in this set (see /api/beatmap/:id for structure, plus top_tag_ids and current_user_tag_ids)
+     * @apiSuccess {Object[]} beatmaps                Array of beatmaps in this set (see /api/beatmaps/:id for structure, plus top_tag_ids and current_user_tag_ids)
      * @apiSuccess {Object[]} converts                Converted difficulties for the other modes, same structure as beatmaps
      * @apiSuccess {Object[]} current_nominations     Current nominations
      * @apiSuccess {Object}   nominations_summary     Nomination progress
@@ -92,7 +92,7 @@ export class BeatmapsetController {
      * @apiError 404 Beatmapset not found
      * @apiError 500 Internal server error
      * @apiExample {curl} Example usage:
-     *     curl https://mirror.nekoha.moe/api/beatmapset/12345
+     *     curl https://mirror.nekoha.moe/api/beatmapsets/12345
      */
     static async getBeatmapset(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);
@@ -111,7 +111,7 @@ export class BeatmapsetController {
     }
 
     /**
-     * @api {get} /api/search Search beatmapsets
+     * @api {get} /api/beatmapsets/search Search beatmapsets
      * @apiName search
      * @apiGroup Beatmapset
      * @apiDescription Full beatmapset search with text, status, mode, difficulty, and metadata filters. Returns 100 results per page with embedded beatmaps array. Cached in Redis.
@@ -138,11 +138,11 @@ export class BeatmapsetController {
      * @apiSuccess {Object[]} beatmapsets List of beatmapsets, each with a nested beatmaps array
      * @apiError 500 Internal server error
      * @apiExample {curl} Basic search:
-     *     curl "https://mirror.nekoha.moe/api/search?q=camellia&status=ranked&page=1"
+     *     curl "https://mirror.nekoha.moe/api/beatmapsets/search?q=camellia&status=ranked&page=1"
      * @apiExample {curl} With filters:
-     *     curl "https://mirror.nekoha.moe/api/search?q=camellia+stars>=6+ranked>=2015"
+     *     curl "https://mirror.nekoha.moe/api/beatmapsets/search?q=camellia+stars>=6+ranked>=2015"
      * @apiExample {curl} With video filter:
-     *     curl "https://mirror.nekoha.moe/api/search?video=true&status=ranked"
+     *     curl "https://mirror.nekoha.moe/api/beatmapsets/search?video=true&status=ranked"
      */
     static async search(req: Request, res: Response): Promise<void> {
         const response = await SearchService.search(req.query);

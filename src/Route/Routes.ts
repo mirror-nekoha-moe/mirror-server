@@ -10,14 +10,19 @@ import { RequestController } from '@Controller/RequestController';
 
 export function registerRoutes(app: Express): void {
     // Metadata
+    // keep lookup and search above :id
+    app.get('/api/beatmaps/lookup', handle(BeatmapController.getBeatmapByChecksum, 'Failed to fetch beatmap'));
+    app.get('/api/beatmaps/:id', handle(BeatmapController.getBeatmap, 'Failed to fetch beatmap'));
     app.get('/api/beatmap/:id', handle(BeatmapController.getBeatmap, 'Failed to fetch beatmap'));
-    app.get('/api/beatmapset/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
-    app.get('/api/md5/:checksum', handle(BeatmapController.getBeatmapByChecksum, 'Failed to fetch beatmap'));
+    app.get('/api/beatmapsets/search', handle(BeatmapsetController.search, 'Failed to search beatmapsets'));
     app.get('/api/search', handle(BeatmapsetController.search, 'Failed to search beatmapsets'));
+    app.get('/api/beatmapsets/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
+    app.get('/api/beatmapset/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
     app.get('/api/osz/:id', handle(BeatmapsetController.getOszSize, 'Failed to fetch beatmapset'));
     app.get('/api/oszFull', handle(BeatmapsetController.getAllOszSizes, 'Failed to fetch beatmapset'));
 
     // Files
+    app.get('/api/beatmapsets/:id/download', handle(FileController.download, 'Failed to download beatmapset'));
     app.get('/api/download/:id', handle(FileController.download, 'Failed to download beatmapset'));
     app.get('/api/osz/:id/content', handle(FileController.getOszContent, 'Internal server error'));
     app.get('/api/osu/:id', handle(FileController.getOsuFile, 'Internal server error'));
