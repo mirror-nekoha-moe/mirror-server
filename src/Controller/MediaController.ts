@@ -41,33 +41,6 @@ export class MediaController {
     }
 
     /**
-     * @api {get} /api/media/:id/thumbnail Get a small background image
-     * @apiName media-thumbnail
-     * @apiGroup Media
-     * @apiDescription Returns the background as 640px jpg.
-     * @apiParam {Number} id Beatmapset ID
-     * @apiSuccess {File} image The thumbnail (image/jpeg)
-     * @apiError 400 Invalid beatmapset ID (must be a positive number)
-     * @apiError 404 Beatmapset not found, not downloaded, or has no background
-     * @apiExample {curl} Example usage:
-     *     curl -O https://mirror.nekoha.moe/api/media/12345/thumbnail
-     */
-    static async getThumbnail(req: Request, res: Response): Promise<void> {
-        const osz = await MediaController.findOsz(req, res);
-        if (!osz) {
-            return;
-        }
-
-        const thumbnailPath = await MediaService.getThumbnail(osz.id, osz.filePath, osz.modified);
-        if (thumbnailPath === null) {
-            sendError(res, 404, 'No background in this beatmapset');
-            return;
-        }
-
-        res.sendFile(thumbnailPath);
-    }
-
-    /**
      * @api {get} /api/media/:id/preview Get the audio preview
      * @apiName media-preview
      * @apiGroup Media

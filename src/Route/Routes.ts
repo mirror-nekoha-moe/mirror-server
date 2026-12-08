@@ -32,7 +32,6 @@ export function registerRoutes(app: Express): void {
 
     // Media
     app.get('/api/media/:id/background', handle(MediaController.getBackground, 'Failed to fetch background'));
-    app.get('/api/media/:id/thumbnail', handle(MediaController.getThumbnail, 'Failed to fetch thumbnail'));
     app.get('/api/media/:id/preview', handle(MediaController.getPreview, 'Failed to fetch preview'));
 
     // Archives

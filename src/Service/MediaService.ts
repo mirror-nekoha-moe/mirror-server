@@ -4,7 +4,6 @@ import { spawn } from 'child_process';
 import { Environment } from '@Bootstrap/Environment';
 import { OszService, OsuFile } from '@Service/OszService';
 
-const THUMBNAIL_WIDTH = 640;
 const PREVIEW_SECONDS = 10;
 
 function readOsuValue(osuFile: OsuFile, key: string): string | null {
@@ -51,25 +50,6 @@ export class MediaService {
             return { name, previewTime };
         }
         return null;
-    }
-
-    static async getThumbnail(beatmapsetId: number, oszPath: string, oszModified: Date): Promise<string | null> {
-        const cachePath = path.join(Environment.env.MEDIA_DIR, 'thumbnail', `${beatmapsetId}.jpg`);
-        if (await MediaService.isCached(cachePath, oszModified)) {
-            return cachePath;
-        }
-
-        const name = await MediaService.findBackground(oszPath);
-        if (name === null) {
-            return null;
-        }
-        const image = await OszService.readFile(oszPath, name);
-        if (image === null) {
-            return null;
-        }
-
-        await MediaService.runFfmpeg(image, ['-vf', `scale=${THUMBNAIL_WIDTH}:-2`, '-q:v', '4', '-f', 'mjpeg'], cachePath);
-        return cachePath;
     }
 
     static async getPreview(beatmapsetId: number, oszPath: string, oszModified: Date): Promise<string | null> {
