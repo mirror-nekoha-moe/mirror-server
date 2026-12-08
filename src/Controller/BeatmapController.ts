@@ -65,4 +65,32 @@ export class BeatmapController {
 
         res.json(beatmap);
     }
+
+    /**
+     * @api {get} /api/md5/:checksum Get beatmap metadata by checksum
+     * @apiName beatmap-md5
+     * @apiGroup Beatmap
+     * @apiDescription Same response as /api/beatmap/:id, looked up by the MD5 of the .osu file.
+     * @apiParam {String} checksum MD5 checksum of the .osu file
+     * @apiError 400 Invalid checksum (must be 32 hex characters)
+     * @apiError 404 Beatmap not found
+     * @apiError 500 Internal server error
+     * @apiExample {curl} Example usage:
+     *     curl https://mirror.nekoha.moe/api/md5/233f55099932d0696a3ef192041bc30d
+     */
+    static async getBeatmapByChecksum(req: Request, res: Response): Promise<void> {
+        const checksum = req.params.checksum.toLowerCase();
+        if (!/^[0-9a-f]{32}$/.test(checksum)) {
+            sendError(res, 400, 'Invalid checksum. Must be 32 hex characters.');
+            return;
+        }
+
+        const beatmap = await BeatmapService.getBeatmapByChecksum(checksum);
+        if (!beatmap) {
+            sendError(res, 404, 'Beatmap not found');
+            return;
+        }
+
+        res.json(beatmap);
+    }
 }

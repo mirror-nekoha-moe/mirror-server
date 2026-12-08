@@ -40,4 +40,12 @@ export class BeatmapService {
         await BeatmapService.setCachedBeatmap(id, beatmap);
         return beatmap;
     }
+
+    static async getBeatmapByChecksum(checksum: string): Promise<BeatmapJson | null> {
+        const row = await BeatmapRepository.getByChecksum(checksum);
+        if (!row) {
+            return null;
+        }
+        return BeatmapService.getBeatmap(Number(row.id));
+    }
 }
