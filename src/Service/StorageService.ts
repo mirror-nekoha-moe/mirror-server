@@ -6,7 +6,7 @@ import { DbNumber } from '@Model/BeatmapsetModel';
 export type OszLookup =
     | { status: 'missing-folder' }
     | { status: 'missing-osz' }
-    | { status: 'found'; filePath: string; fileName: string; size: number };
+    | { status: 'found'; filePath: string; fileName: string; size: number; modified: Date };
 
 // cifs mount, keep it async
 export class StorageService {
@@ -22,6 +22,7 @@ export class StorageService {
         const files = await fsp.readdir(folder);
         let largestName: string | null = null;
         let largestSize = -1;
+        let largestModified = new Date(0);
         for (const file of files) {
             if (!file.endsWith('.osz')) {
                 continue;
@@ -30,6 +31,7 @@ export class StorageService {
             if (fileStat.size > largestSize) {
                 largestName = file;
                 largestSize = fileStat.size;
+                largestModified = fileStat.mtime;
             }
         }
 
@@ -42,6 +44,7 @@ export class StorageService {
             filePath: path.join(folder, largestName),
             fileName: largestName,
             size: largestSize,
+            modified: largestModified,
         };
     }
 }

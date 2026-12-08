@@ -3,6 +3,7 @@ import { handle } from '@Core/Http/Http';
 import { BeatmapController } from '@Controller/BeatmapController';
 import { BeatmapsetController } from '@Controller/BeatmapsetController';
 import { FileController } from '@Controller/FileController';
+import { MediaController } from '@Controller/MediaController';
 import { ArchiveController } from '@Controller/ArchiveController';
 import { StatsController } from '@Controller/StatsController';
 import { RequestController } from '@Controller/RequestController';
@@ -11,6 +12,7 @@ export function registerRoutes(app: Express): void {
     // Metadata
     app.get('/api/beatmap/:id', handle(BeatmapController.getBeatmap, 'Failed to fetch beatmap'));
     app.get('/api/beatmapset/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
+    app.get('/api/md5/:checksum', handle(BeatmapController.getBeatmapByChecksum, 'Failed to fetch beatmap'));
     app.get('/api/search', handle(BeatmapsetController.search, 'Failed to search beatmapsets'));
     app.get('/api/osz/:id', handle(BeatmapsetController.getOszSize, 'Failed to fetch beatmapset'));
     app.get('/api/oszFull', handle(BeatmapsetController.getAllOszSizes, 'Failed to fetch beatmapset'));
@@ -19,6 +21,13 @@ export function registerRoutes(app: Express): void {
     app.get('/api/download/:id', handle(FileController.download, 'Failed to download beatmapset'));
     app.get('/api/osz/:id/content', handle(FileController.getOszContent, 'Internal server error'));
     app.get('/api/osu/:id', handle(FileController.getOsuFile, 'Internal server error'));
+    app.get('/d/:id', handle(FileController.download, 'Failed to download beatmapset'));
+    app.get('/b/:id', handle(FileController.downloadByBeatmap, 'Failed to download beatmapset'));
+
+    // Media
+    app.get('/api/media/:id/background', handle(MediaController.getBackground, 'Failed to fetch background'));
+    app.get('/api/media/:id/thumbnail', handle(MediaController.getThumbnail, 'Failed to fetch thumbnail'));
+    app.get('/api/media/:id/preview', handle(MediaController.getPreview, 'Failed to fetch preview'));
 
     // Archives
     app.get('/api/archive', handle(ArchiveController.listArchives, 'Failed to fetch archives'));
@@ -35,6 +44,7 @@ export function registerRoutes(app: Express): void {
     app.get('/api/api-requests-per-second', handle(StatsController.getRequestsPerSecond, 'Failed to fetch requests per second'));
     app.get('/api/data-served', handle(StatsController.getDataServed, 'Failed to fetch data served'));
     app.get('/api/api-call-stats', handle(StatsController.getApiCallStats, 'Failed to fetch API call stats'));
+    app.get('/api/status', handle(StatsController.getStatus, 'Failed to fetch status'));
 
     // Requests
     app.get('/api/request', handle(RequestController.listRequests, 'Failed to fetch requests'));

@@ -70,7 +70,7 @@ export class BeatmapController {
      * @api {get} /api/md5/:checksum Get beatmap metadata by checksum
      * @apiName beatmap-md5
      * @apiGroup Beatmap
-     * @apiDescription Same response as /api/beatmap/:id, looked up by the MD5 of the .osu file.
+     * @apiDescription Returns full metadata for a single beatmap. Cached in Redis.
      * @apiParam {String} checksum MD5 checksum of the .osu file
      * @apiError 400 Invalid checksum (must be 32 hex characters)
      * @apiError 404 Beatmap not found

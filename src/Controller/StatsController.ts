@@ -99,4 +99,19 @@ export class StatsController {
         const payload = await StatsService.getApiCallStats();
         res.json(payload);
     }
+
+    /**
+     * @api {get} /api/status Get how up to date the mirror is
+     * @apiName status
+     * @apiGroup Stats
+     * @apiDescription Returns the newest ranked and downloaded beatmapset.
+     * @apiSuccess {Object} latest_ranked Newest ranked, approved or loved beatmapset, with downloaded flag
+     * @apiSuccess {Object} latest_downloaded Most recently updated beatmapset the mirror has downloaded
+     * @apiExample {curl} Example usage:
+     *     curl https://mirror.nekoha.moe/api/status
+     */
+    static async getStatus(req: Request, res: Response): Promise<void> {
+        const payload = await StatsService.getStatus();
+        res.json(payload);
+    }
 }

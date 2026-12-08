@@ -22,7 +22,7 @@ export class FileController {
      * @api {get} /api/download/:id Download a beatmapset (.osz file)
      * @apiName download
      * @apiGroup File
-     * @apiDescription Streams the .osz archive for the given beatmapset. If the beatmapset has a video and noVideo=1 is passed, the video files are stripped on-the-fly via zip repacking (yauzl + archiver). If the beatmapset has no video, the noVideo param is ignored and the file is streamed directly.
+     * @apiDescription Streams the .osz archive of the beatmapset.
      * @apiParam {Number} id Beatmapset ID
      * @apiQuery {String} [noVideo=0] Pass noVideo=1 to strip video files from the .osz (only applied when the beatmapset actually has a video)
      * @apiSuccess {File} .osz The beatmapset archive file (application/x-osu-beatmap-archive)
@@ -42,6 +42,39 @@ export class FileController {
             return;
         }
 
+        await FileController.sendBeatmapset(id, req, res);
+    }
+
+    /**
+     * @api {get} /b/:id Download a beatmapset by beatmap ID
+     * @apiName download-beatmap
+     * @apiGroup File
+     * @apiDescription Streams the .osz archive of the beatmap.
+     * @apiParam {Number} id Beatmap ID
+     * @apiQuery {String} [noVideo=0] Pass noVideo=1 to strip video files from the .osz
+     * @apiError 400 Invalid beatmap ID (must be a positive number)
+     * @apiError 404 Beatmap not found, or the beatmapset is not downloaded
+     * @apiError 410 Beatmapset unavailable (missing audio/DMCA takedown)
+     * @apiExample {curl} Download:
+     *     curl -OJ https://mirror.nekoha.moe/b/4753900
+     */
+    static async downloadByBeatmap(req: Request, res: Response): Promise<void> {
+        const id = parseId(req.params.id);
+        if (id === null) {
+            sendError(res, 400, 'Invalid beatmap ID. Must be a positive number.');
+            return;
+        }
+
+        const beatmap = await BeatmapRepository.getById(id);
+        if (!beatmap) {
+            sendError(res, 404, 'Beatmap not found');
+            return;
+        }
+
+        await FileController.sendBeatmapset(Number(beatmap.beatmapset_id), req, res);
+    }
+
+    private static async sendBeatmapset(id: number, req: Request, res: Response): Promise<void> {
         const beatmapset = await BeatmapsetRepository.getById(id);
         if (!beatmapset) {
             sendError(res, 404, 'Beatmapset not found');

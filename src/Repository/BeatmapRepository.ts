@@ -12,6 +12,14 @@ export class BeatmapRepository {
         return res.rows[0] ?? null;
     }
 
+    static async getByChecksum(checksum: string): Promise<BeatmapRow | null> {
+        const res = await Database.query<BeatmapRow>(
+            `SELECT * FROM ${Environment.env.TABLE_BEATMAP} WHERE checksum = $1`,
+            [checksum]
+        );
+        return res.rows[0] ?? null;
+    }
+
     static async getByBeatmapsetId(beatmapsetId: number): Promise<BeatmapRow[]> {
         const res = await Database.query<BeatmapRow>(
             `SELECT * FROM ${Environment.env.TABLE_BEATMAP} WHERE beatmapset_id = $1`,

@@ -61,6 +61,22 @@ export class OszService {
         return osuFiles;
     }
 
+    // this should be illegal
+    static async readFile(filePath: string, name: string): Promise<Buffer | null> {
+        const zipfile = await OszService.open(filePath);
+        const wanted = name.replace(/\\/g, '/').toLowerCase();
+        let found: Buffer | null = null;
+
+        await OszService.walk(zipfile, async (entry) => {
+            if (found !== null || entry.fileName.toLowerCase() !== wanted) {
+                return;
+            }
+            found = await OszService.readEntry(zipfile, entry);
+        });
+
+        return found;
+    }
+
     // failures show up as archive 'error' events
     static createArchiveWithoutVideo(filePath: string): ZipArchive {
         // store = no recompression
