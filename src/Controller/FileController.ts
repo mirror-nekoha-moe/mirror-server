@@ -2,12 +2,18 @@ import fs from 'fs';
 import { Request, Response } from 'express';
 import { ZipArchive } from 'archiver';
 import { Environment } from '@Bootstrap/Environment';
-import { parseId, sendError } from '@Core/Http/Http';
+import { parseId, readQueryString, sendError } from '@Core/Http/Http';
 import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
 import { BeatmapRepository } from '@Repository/BeatmapRepository';
 import { StorageService } from '@Service/StorageService';
 import { OszService, OsuFile } from '@Service/OszService';
 import { DownloadService } from '@Service/DownloadService';
+
+const MAX_ZIP_SETS = 100;
+
+function safeFileName(name: string): string {
+    return name.replace(/[<>:"/\\|?*]/g, '');
+}
 
 function findBeatmapId(osuFile: OsuFile): number | null {
     const match = osuFile.buffer.toString('utf-8').match(/^BeatmapID:\s*(\d+)/m);
@@ -72,6 +78,81 @@ export class FileController {
         }
 
         await FileController.sendBeatmapset(Number(beatmap.beatmapset_id), req, res);
+    }
+
+    /**
+     * @api {get} /api/zip Download several beatmapsets as one zip
+     * @apiName zip
+     * @apiGroup File
+     * @apiDescription Streams a zip of up to 100 .osz files.
+     * @apiQuery {String} ids Comma separated beatmapset IDs
+     * @apiSuccess {File} .zip The .osz files, sets that aren't downloaded are left out
+     * @apiError 400 No valid beatmapset IDs, or more than 100
+     * @apiError 404 None of the beatmapsets are downloaded
+     * @apiExample {curl} Example usage:
+     *     curl -OJ "https://mirror.nekoha.moe/api/zip?ids=1,3,4"
+     */
+    static async downloadZip(req: Request, res: Response): Promise<void> {
+        const idsText = readQueryString(req.query.ids) ?? '';
+        const ids: number[] = [];
+        for (const part of idsText.split(',')) {
+            const id = parseId(part);
+            if (id !== null && !ids.includes(id)) {
+                ids.push(id);
+            }
+        }
+        if (ids.length === 0) {
+            sendError(res, 400, 'No valid beatmapset IDs');
+            return;
+        }
+        if (ids.length > MAX_ZIP_SETS) {
+            sendError(res, 400, `At most ${MAX_ZIP_SETS} beatmapsets per zip`);
+            return;
+        }
+
+        const beatmapsets = await BeatmapsetRepository.getByIds(ids);
+        const files: { filePath: string; name: string; size: number }[] = [];
+        for (const beatmapset of beatmapsets) {
+            if (!beatmapset.downloaded || beatmapset.missing_audio || beatmapset.dmca) {
+                continue;
+            }
+            const osz = await StorageService.findOsz(beatmapset.id);
+            if (osz.status !== 'found') {
+                continue;
+            }
+            const name = safeFileName(`${beatmapset.id} ${beatmapset.artist} - ${beatmapset.title}.osz`);
+            files.push({ filePath: osz.filePath, name, size: osz.size });
+        }
+        if (files.length === 0) {
+            sendError(res, 404, 'None of the beatmapsets are downloaded');
+            return;
+        }
+
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Disposition', 'attachment; filename="beatmapsets.zip"');
+
+        const archive = new ZipArchive({ store: true });
+        archive.on('error', (err) => {
+            console.error('Archiver error:', err);
+            if (res.headersSent) {
+                res.destroy(err);
+                return;
+            }
+            sendError(res, 500, 'Failed to build zip');
+        });
+        archive.pipe(res);
+
+        for (const file of files) {
+            archive.file(file.filePath, { name: file.name });
+        }
+        // errors go to the 'error' handler
+        archive.finalize().catch(() => {});
+
+        res.on('finish', () => {
+            for (const file of files) {
+                DownloadService.recordDownload(file.size);
+            }
+        });
     }
 
     private static async sendBeatmapset(id: number, req: Request, res: Response): Promise<void> {

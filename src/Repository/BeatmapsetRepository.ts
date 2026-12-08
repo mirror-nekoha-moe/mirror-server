@@ -53,6 +53,14 @@ export class BeatmapsetRepository {
         return res.rows[0] ?? null;
     }
 
+    static async getByIds(ids: number[]): Promise<BeatmapsetRow[]> {
+        const res = await Database.query<BeatmapsetRow>(
+            `SELECT * FROM ${Environment.env.TABLE_BEATMAPSET} WHERE id = ANY($1)`,
+            [ids]
+        );
+        return res.rows;
+    }
+
     static async getOszSize(id: number): Promise<OszSizeRow | null> {
         const res = await Database.query<OszSizeRow>(
             `SELECT id, file_size FROM ${Environment.env.TABLE_BEATMAPSET} WHERE id = $1`,

@@ -21,6 +21,7 @@ export function registerRoutes(app: Express): void {
     app.get('/api/download/:id', handle(FileController.download, 'Failed to download beatmapset'));
     app.get('/api/osz/:id/content', handle(FileController.getOszContent, 'Internal server error'));
     app.get('/api/osu/:id', handle(FileController.getOsuFile, 'Internal server error'));
+    app.get('/api/zip', handle(FileController.downloadZip, 'Failed to build zip'));
     app.get('/d/:id', handle(FileController.download, 'Failed to download beatmapset'));
     app.get('/b/:id', handle(FileController.downloadByBeatmap, 'Failed to download beatmapset'));
 
