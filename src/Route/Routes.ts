@@ -31,7 +31,6 @@ export function registerRoutes(app: Express): void {
     app.get('/b/:id', handle(FileController.downloadByBeatmap, 'Failed to download beatmapset'));
 
     // Media
-    app.get('/api/media/:id/background', handle(MediaController.getBackground, 'Failed to fetch background'));
     app.get('/api/media/:id/preview', handle(MediaController.getPreview, 'Failed to fetch preview'));
 
     // Archives
