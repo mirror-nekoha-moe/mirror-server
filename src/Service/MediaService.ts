@@ -44,8 +44,8 @@ export class MediaService {
             }
 
             let previewTime = parseInt(readOsuValue(osuFile, 'PreviewTime') ?? '', 10);
-            if (isNaN(previewTime) || previewTime < 0) {
-                previewTime = 0;
+            if (isNaN(previewTime)) {
+                previewTime = -1;
             }
             return { name, previewTime };
         }
@@ -67,7 +67,12 @@ export class MediaService {
             return null;
         }
 
-        const start = String(audio.previewTime / 1000);
+        let startSeconds = audio.previewTime / 1000;
+        if (audio.previewTime < 0) {
+            const duration = await MediaService.probeDuration(audioFile);
+            startSeconds = duration / 2;
+        }
+        const start = String(startSeconds);
         const args = ['-ss', start, '-t', String(PREVIEW_SECONDS), '-vn', '-b:a', '128k', '-f', 'mp3'];
         await MediaService.runFfmpeg(audioFile, args, cachePath);
         return cachePath;
@@ -80,6 +85,29 @@ export class MediaService {
             return false;
         }
         return cacheStat.mtime >= oszModified;
+    }
+
+    private static async probeDuration(input: Buffer): Promise<number> {
+        const output = await new Promise<string>((resolve, reject) => {
+            const args = ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', '-i', 'pipe:0'];
+            const ffprobe = spawn('ffprobe', args);
+            let stdout = '';
+            ffprobe.stdout.on('data', (chunk) => {
+                stdout += chunk;
+            });
+            ffprobe.stdin.on('error', () => {});
+            ffprobe.on('error', reject);
+            ffprobe.on('close', () => {
+                resolve(stdout);
+            });
+            ffprobe.stdin.end(input);
+        });
+
+        const duration = parseFloat(output);
+        if (isNaN(duration)) {
+            return 0;
+        }
+        return duration;
     }
 
     private static async runFfmpeg(input: Buffer, args: string[], outputPath: string): Promise<void> {
