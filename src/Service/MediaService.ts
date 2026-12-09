@@ -7,7 +7,8 @@ import { OszService, OsuFile } from '@Service/OszService';
 const PREVIEW_SECONDS = 10;
 
 function readOsuValue(osuFile: OsuFile, key: string): string | null {
-    const pattern = new RegExp(`^${key}:\\s*(.+?)\\s*$`, 'm');
+    // \s would run into the next line when the value is empty
+    const pattern = new RegExp(`^${key}:[ \\t]*(\\S[^\\r\\n]*?)[ \\t\\r]*$`, 'm');
     const match = osuFile.buffer.toString('utf-8').match(pattern);
     if (!match) {
         return null;
@@ -69,7 +70,7 @@ export class MediaService {
 
         let startSeconds = audio.previewTime / 1000;
         if (audio.previewTime < 0) {
-            const duration = await MediaService.probeDuration(audioFile);
+            const duration = await MediaService.probeDuration(audioFile, cachePath);
             startSeconds = duration / 2;
         }
         const start = String(startSeconds);
@@ -87,21 +88,24 @@ export class MediaService {
         return cacheStat.mtime >= oszModified;
     }
 
-    private static async probeDuration(input: Buffer): Promise<number> {
+    // ffprobe cant get the length from a pipe
+    private static async probeDuration(input: Buffer, outputPath: string): Promise<number> {
+        await fsp.mkdir(path.dirname(outputPath), { recursive: true });
+        const tempPath = `${outputPath}.${process.pid}.probe`;
+        await fsp.writeFile(tempPath, input);
+
         const output = await new Promise<string>((resolve, reject) => {
-            const args = ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', '-i', 'pipe:0'];
+            const args = ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', tempPath];
             const ffprobe = spawn('ffprobe', args);
             let stdout = '';
             ffprobe.stdout.on('data', (chunk) => {
                 stdout += chunk;
             });
-            ffprobe.stdin.on('error', () => {});
             ffprobe.on('error', reject);
             ffprobe.on('close', () => {
                 resolve(stdout);
             });
-            ffprobe.stdin.end(input);
-        });
+        }).finally(() => fsp.rm(tempPath, { force: true }));
 
         const duration = parseFloat(output);
         if (isNaN(duration)) {

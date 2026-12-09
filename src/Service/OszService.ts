@@ -1,8 +1,22 @@
 import crypto from 'crypto';
-import yauzl, { Entry, ZipFile } from 'yauzl';
+import fs from 'fs';
+import fsp from 'fs/promises';
+import yauzl, { Entry, RandomAccessReader, ZipFile } from 'yauzl';
 import { ZipArchive } from 'archiver';
 
 const VIDEO_EXTENSIONS = /\.(avi|flv|mp4|mov|wmv|m4v|mkv)$/i;
+const EOCD_SIZE = 22;
+const MAX_COMMENT_SIZE = 65535;
+
+class FileReader extends RandomAccessReader {
+    constructor(private filePath: string) {
+        super();
+    }
+
+    _readStreamForRange(start: number, end: number) {
+        return fs.createReadStream(this.filePath, { start, end: end - 1 });
+    }
+}
 
 export interface OszEntry {
     name: string;
@@ -92,7 +106,18 @@ export class OszService {
         return archive;
     }
 
-    private static open(filePath: string): Promise<ZipFile> {
+    private static async open(filePath: string): Promise<ZipFile> {
+        try {
+            return await OszService.openFull(filePath);
+        } catch (err) {
+            if (!String(err).includes('Invalid comment length')) {
+                throw err;
+            }
+            return await OszService.openWithoutTrailer(filePath);
+        }
+    }
+
+    private static openFull(filePath: string): Promise<ZipFile> {
         return new Promise((resolve, reject) => {
             yauzl.open(filePath, { lazyEntries: true }, (err, zipfile) => {
                 if (err || !zipfile) {
@@ -102,6 +127,42 @@ export class OszService {
                 resolve(zipfile);
             });
         });
+    }
+
+    // old .osz files have a multipart boundary stuck after the zip end
+    private static async openWithoutTrailer(filePath: string): Promise<ZipFile> {
+        const zipSize = await OszService.findZipEnd(filePath);
+        const reader = new FileReader(filePath);
+
+        return new Promise((resolve, reject) => {
+            yauzl.fromRandomAccessReader(reader, zipSize, { lazyEntries: true }, (err, zipfile) => {
+                if (err || !zipfile) {
+                    reject(err ?? new Error('Failed to open zip'));
+                    return;
+                }
+                resolve(zipfile);
+            });
+        });
+    }
+
+    private static async findZipEnd(filePath: string): Promise<number> {
+        const file = await fsp.open(filePath, 'r');
+        try {
+            const stat = await file.stat();
+            const tailSize = Math.min(stat.size, EOCD_SIZE + MAX_COMMENT_SIZE);
+            const tailStart = stat.size - tailSize;
+            const tail = Buffer.alloc(tailSize);
+            await file.read(tail, 0, tailSize, tailStart);
+
+            const eocdIndex = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+            if (eocdIndex === -1) {
+                throw new Error('No end of central directory found');
+            }
+            const commentLength = tail.readUInt16LE(eocdIndex + 20);
+            return tailStart + eocdIndex + EOCD_SIZE + commentLength;
+        } finally {
+            await file.close();
+        }
     }
 
     // with lazyEntries nothing is read until readEntry()
