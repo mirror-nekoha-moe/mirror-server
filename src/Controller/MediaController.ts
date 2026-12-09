@@ -7,18 +7,6 @@ import { OszService } from '@Service/OszService';
 import { MediaService } from '@Service/MediaService';
 
 export class MediaController {
-    /**
-     * @api {get} /api/media/:id/background Get the full background image
-     * @apiName media-background
-     * @apiGroup Media
-     * @apiDescription Returns the background image.
-     * @apiParam {Number} id Beatmapset ID
-     * @apiSuccess {File} image The background image (jpg or png)
-     * @apiError 400 Invalid beatmapset ID (must be a positive number)
-     * @apiError 404 Beatmapset not found, not downloaded, or has no background
-     * @apiExample {curl} Example usage:
-     *     curl -O https://mirror.nekoha.moe/api/media/12345/background
-     */
     static async getBackground(req: Request, res: Response): Promise<void> {
         const osz = await MediaController.findOsz(req, res);
         if (!osz) {
