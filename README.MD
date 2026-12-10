@@ -31,10 +31,6 @@ REST API documentation for mirror.nekoha.moe
 - [Media](#Media)
   - [Get the audio preview](#Get-the-audio-preview)
   - [Get the full song](#Get-the-full-song)
-- [Request](#Request)
-  - [Create beatmap request batch](#Create-beatmap-request-batch)
-  - [Get full request details](#Get-full-request-details)
-  - [List all beatmap requests](#List-all-beatmap-requests)
 - [Stats](#Stats)
   - [Get all time data served](#Get-all-time-data-served)
   - [Get beatmap mirror statistics](#Get-beatmap-mirror-statistics)
@@ -1020,35 +1016,6 @@ curl -O https://mirror.nekoha.moe/api/media/12345/audio
 |----------|------------|---------------------------------------|
 | 400 |  | <p>Invalid beatmapset ID (must be a positive number)</p> |
 | 404 |  | <p>Beatmapset not found, not downloaded, or has no audio</p> |
-
-# <a name='Request'></a> Request
-
-## <a name='Create-beatmap-request-batch'></a> Create beatmap request batch
-[Back to top](#top)
-
-```
-POST /api/request
-```
-
-## <a name='Get-full-request-details'></a> Get full request details
-[Back to top](#top)
-
-```
-GET /api/request/:id
-```
-
-### Parameters - `Parameter`
-
-| Name     | Type       | Description                           |
-|----------|------------|---------------------------------------|
-| id | `Number` | <p>request ID,</p> |
-
-## <a name='List-all-beatmap-requests'></a> List all beatmap requests
-[Back to top](#top)
-
-```
-GET /api/request
-```
 
 # <a name='Stats'></a> Stats
 

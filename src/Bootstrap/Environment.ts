@@ -59,7 +59,6 @@ export interface EnvType {
     PORT: number;
     METRICS_PORT: number;
     DOMAIN: string;
-    DISCORD_REQUEST_WEBHOOK_URL: string;
 
     QBIT_URL: string;
     QBIT_USERNAME: string;
@@ -128,7 +127,6 @@ export class Environment {
             PORT: readNumber('PORT', 30727),
             METRICS_PORT: readNumber('METRICS_PORT', 30728),
             DOMAIN: readString('DOMAIN'),
-            DISCORD_REQUEST_WEBHOOK_URL: readString('DISCORD_REQUEST_WEBHOOK_URL'),
 
             QBIT_URL: readString('QBIT_URL'),
             QBIT_USERNAME: readString('QBIT_USERNAME'),

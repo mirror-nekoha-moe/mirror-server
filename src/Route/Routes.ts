@@ -6,7 +6,6 @@ import { FileController } from '@Controller/FileController';
 import { MediaController } from '@Controller/MediaController';
 import { ArchiveController } from '@Controller/ArchiveController';
 import { StatsController } from '@Controller/StatsController';
-import { RequestController } from '@Controller/RequestController';
 
 export function registerRoutes(app: Express): void {
     // Metadata
@@ -48,9 +47,4 @@ export function registerRoutes(app: Express): void {
     app.get('/api/api-requests-per-second', handle(StatsController.getRequestsPerSecond, 'Failed to fetch requests per second'));
     app.get('/api/data-served', handle(StatsController.getDataServed, 'Failed to fetch data served'));
     app.get('/api/api-call-stats', handle(StatsController.getApiCallStats, 'Failed to fetch API call stats'));
-
-    // Requests
-    app.get('/api/request', handle(RequestController.listRequests, 'Failed to fetch requests'));
-    app.post('/api/request', handle(RequestController.createRequest, 'Failed to create request'));
-    app.get('/api/request/:id', handle(RequestController.getRequest, 'Failed to fetch request'));
 }
