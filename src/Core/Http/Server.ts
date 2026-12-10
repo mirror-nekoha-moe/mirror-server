@@ -35,7 +35,7 @@ function countApiRequest(req: Request, res: Response, next: NextFunction): void 
     next();
 }
 
-// last one is from apache
+// last one is from nginx
 function clientIp(req: Request): string {
     const forwarded = req.header('x-forwarded-for');
     if (!forwarded) {
