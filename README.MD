@@ -1,5 +1,5 @@
 <a name="top"></a>
-# mirror.nekoha.moe v3.1.0
+# mirror.nekoha.moe v3.2.0
 
 REST API documentation for mirror.nekoha.moe
 
@@ -22,6 +22,7 @@ REST API documentation for mirror.nekoha.moe
 - [Events](#Events)
   - [Beatmapset events (WebSocket)](#Beatmapset-events-(WebSocket))
   - [osu! events (WebSocket)](#osu!-events-(WebSocket))
+  - [osu! scores (WebSocket)](#osu!-scores-(WebSocket))
 - [File](#File)
   - [Download a beatmapset (.osz file)](#Download-a-beatmapset-(.osz-file))
   - [Download a beatmapset by beatmap ID](#Download-a-beatmapset-by-beatmap-ID)
@@ -687,6 +688,30 @@ const ws = new WebSocket('wss://mirror.nekoha.moe/api/event');
 | type | `String` | <p>osu! event type</p> |
 | event | `Object` | <p>osu! event</p> |
 | beatmapset | `Object` | <p>Beatmapset with beatmaps (see /api/beatmapsets/:id for structure), null for events without a beatmapset</p> |
+
+## <a name='osu!-scores-(WebSocket)'></a> osu! scores (WebSocket)
+[Back to top](#top)
+
+<p>Sends every new passed osu! score as JSON, same format as osu! api v2 /scores.</p>
+
+```
+GET /api/scores
+```
+
+### Parameters - `Parameter`
+
+| Name     | Type       | Description                           |
+|----------|------------|---------------------------------------|
+| mode | `String` | **optional** <p>Only scores of this mode, all modes when left out</p>_Allowed values: "osu","taiko","fruits","mania"_ |
+
+### Examples
+
+Example usage:
+
+```js
+const ws = new WebSocket('wss://mirror.nekoha.moe/api/scores?mode=osu');
+```
+
 
 # <a name='File'></a> File
 
