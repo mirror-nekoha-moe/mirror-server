@@ -37,6 +37,14 @@ export class Cache {
         await redis.set(key, value, 'EX', ttlSeconds);
     }
 
+    static async getBuffer(key: string): Promise<Buffer | null> {
+        return redis.getBuffer(key);
+    }
+
+    static async setBuffer(key: string, value: Buffer, ttlSeconds: number): Promise<void> {
+        await redis.set(key, value, 'EX', ttlSeconds);
+    }
+
     static async incrementBy(key: string, amount: number, ttlSeconds: number): Promise<void> {
         await redis.multi()
             .incrby(key, amount)

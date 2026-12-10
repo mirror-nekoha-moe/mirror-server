@@ -1,12 +1,23 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import fsp from 'fs/promises';
+import zlib from 'zlib';
+import { promisify } from 'util';
 import yauzl, { Entry, RandomAccessReader, ZipFile } from 'yauzl';
 import { ZipArchive } from 'archiver';
+import { Cache } from '@Core/Cache/Cache';
+import { Environment } from '@Bootstrap/Environment';
 
 const VIDEO_EXTENSIONS = /\.(avi|flv|mp4|mov|wmv|m4v|mkv)$/i;
 const EOCD_SIZE = 22;
 const MAX_COMMENT_SIZE = 65535;
+
+const gzip = promisify(zlib.gzip);
+const gunzip = promisify(zlib.gunzip);
+
+function osuCacheKey(md5: string): string {
+    return `osu:${md5}`;
+}
 
 class FileReader extends RandomAccessReader {
     constructor(private filePath: string) {
@@ -73,6 +84,21 @@ export class OszService {
         });
 
         return osuFiles;
+    }
+
+    static async getCachedOsuFile(md5: string): Promise<Buffer | null> {
+        const cached = await Cache.getBuffer(osuCacheKey(md5));
+        if (!cached) {
+            return null;
+        }
+        return gunzip(cached);
+    }
+
+    static async cacheOsuFiles(osuFiles: OsuFile[]): Promise<void> {
+        for (const osuFile of osuFiles) {
+            const compressed = await gzip(osuFile.buffer);
+            await Cache.setBuffer(osuCacheKey(osuFile.md5), compressed, Environment.env.REDIS_CACHE_TIME_OSU);
+        }
     }
 
     // this should be illegal

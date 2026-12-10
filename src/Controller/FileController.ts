@@ -322,6 +322,15 @@ export class FileController {
             return;
         }
 
+        if (beatmap.checksum !== null) {
+            const cached = await OszService.getCachedOsuFile(beatmap.checksum);
+            if (cached) {
+                res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+                res.send(cached);
+                return;
+            }
+        }
+
         const osz = await StorageService.findOsz(beatmap.beatmapset_id);
         if (osz.status === 'missing-folder') {
             sendError(res, 404, 'Beatmapset folder not found');
@@ -340,6 +349,7 @@ export class FileController {
             sendError(res, 500, 'Invalid or corrupted zip archive');
             return;
         }
+        await OszService.cacheOsuFiles(osuFiles);
 
         let match = osuFiles.find((osuFile) => osuFile.md5 === beatmap.checksum);
         // old .osu files have no BeatmapID line

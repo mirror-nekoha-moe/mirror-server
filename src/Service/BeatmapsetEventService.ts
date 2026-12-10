@@ -7,6 +7,8 @@ import { BeatmapRow } from '@Model/BeatmapModel';
 import { BeatmapsetEventView } from '@View/BeatmapsetEventView';
 import { BeatmapsetService } from '@Service/BeatmapsetService';
 import { BeatmapService } from '@Service/BeatmapService';
+import { StorageService } from '@Service/StorageService';
+import { OszService } from '@Service/OszService';
 
 const CHANNEL = 'beatmapset_events';
 
@@ -47,5 +49,18 @@ export class BeatmapsetEventService {
             await BeatmapsetService.setCachedBeatmapset(beatmapsetId, json.beatmapset);
             await BeatmapService.setCachedBeatmaps(beatmapRows, row);
         }
+
+        if (beatmapsetId && payload.type === 'beatmapsetUpdate') {
+            await BeatmapsetEventService.cacheOsuFiles(beatmapsetId);
+        }
+    }
+
+    private static async cacheOsuFiles(beatmapsetId: number): Promise<void> {
+        const osz = await StorageService.findOsz(beatmapsetId);
+        if (osz.status !== 'found') {
+            return;
+        }
+        const osuFiles = await OszService.readOsuFiles(osz.filePath);
+        await OszService.cacheOsuFiles(osuFiles);
     }
 }

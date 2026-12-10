@@ -20,6 +20,7 @@ const REQUIRED_VARS = [
     'REDIS_CACHE_TIME',
     'REDIS_CACHE_TIME_LONG',
     'REDIS_CACHE_TIME_SHORT',
+    'REDIS_CACHE_TIME_OSU',
 
     // Settings
     'STORAGE_DIR',
@@ -50,6 +51,7 @@ export interface EnvType {
     REDIS_CACHE_TIME: number;
     REDIS_CACHE_TIME_LONG: number;
     REDIS_CACHE_TIME_SHORT: number;
+    REDIS_CACHE_TIME_OSU: number;
 
     STORAGE_DIR: string;
     ARCHIVE_DIR: string;
@@ -118,6 +120,7 @@ export class Environment {
             REDIS_CACHE_TIME: readNumber('REDIS_CACHE_TIME', 10800),
             REDIS_CACHE_TIME_LONG: readNumber('REDIS_CACHE_TIME_LONG', 172800),
             REDIS_CACHE_TIME_SHORT: readNumber('REDIS_CACHE_TIME_SHORT', 300),
+            REDIS_CACHE_TIME_OSU: readNumber('REDIS_CACHE_TIME_OSU', 604800),
 
             STORAGE_DIR: readString('STORAGE_DIR'),
             ARCHIVE_DIR: readString('ARCHIVE_DIR'),
