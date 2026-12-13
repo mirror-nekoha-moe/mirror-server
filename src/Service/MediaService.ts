@@ -4,6 +4,9 @@ import { spawn } from 'child_process';
 import { Environment } from '@Bootstrap/Environment';
 import { OszService, OsuFile } from '@Service/OszService';
 
+const DEFAULT_BITRATE = 256000;
+const WARMUP_SECONDS = 1;
+
 function readOsuValue(osuFile: Buffer, key: string): string | null {
     // \s would run into the next line when the value is empty
     const pattern = new RegExp(`^${key}:[ \\t]*(\\S[^\\r\\n]*?)[ \\t\\r]*$`, 'm');
@@ -64,21 +67,42 @@ export class MediaService {
             return null;
         }
 
-        let startSeconds = audio.previewTime / 1000;
-        if (audio.previewTime < 0) {
-            const duration = await MediaService.probeDuration(audioFile, cachePath);
-            startSeconds = duration / 2;
-        }
-        const start = String(startSeconds);
-        const length = String(Environment.env.PREVIEW_SECONDS);
-        const args = ['-ss', start, '-t', length, '-vn', '-f', 'mp3'];
+        await fsp.mkdir(path.dirname(cachePath), { recursive: true });
+        const tempDir = await fsp.mkdtemp(`${cachePath}.`);
         try {
-            await MediaService.runFfmpeg(audioFile, [...args, '-c:a', 'copy'], cachePath);
-        } catch {
-            // only mp3 can be copied, other audio files have to be re-encoded
-            await MediaService.runFfmpeg(audioFile, [...args, '-b:a', '256k'], cachePath);
+            // ffmpeg cant jump to the preview time in a piped ogg
+            const songPath = path.join(tempDir, 'song');
+            const previewPath = path.join(tempDir, 'preview');
+            await fsp.writeFile(songPath, audioFile);
+            await MediaService.createPreview(songPath, audio.previewTime, previewPath);
+            await fsp.rename(previewPath, cachePath);
+        } finally {
+            await fsp.rm(tempDir, { recursive: true, force: true });
         }
         return cachePath;
+    }
+
+    private static async createPreview(songPath: string, previewTime: number, previewPath: string): Promise<void> {
+        let startSeconds = previewTime / 1000;
+        if (previewTime < 0) {
+            const duration = await MediaService.probeDuration(songPath);
+            startSeconds = duration / 2;
+        }
+        // mp3 starts with a loud spike if the frames before are missing
+        const seekSeconds = Math.max(startSeconds - WARMUP_SECONDS, 0);
+        const skipSeconds = startSeconds - seekSeconds;
+        const bitrate = await MediaService.probeBitrate(songPath);
+
+        await MediaService.runFfmpeg([
+            '-ss', String(seekSeconds),
+            '-i', songPath,
+            '-ss', String(skipSeconds),
+            '-t', String(Environment.env.PREVIEW_SECONDS),
+            '-vn',
+            '-b:a', String(bitrate),
+            '-f', 'mp3',
+            previewPath,
+        ]);
     }
 
     // older than the .osz means the map got updated
@@ -90,15 +114,28 @@ export class MediaService {
         return cacheStat.mtime >= oszModified;
     }
 
-    // ffprobe cant get the length from a pipe
-    private static async probeDuration(input: Buffer, outputPath: string): Promise<number> {
-        await fsp.mkdir(path.dirname(outputPath), { recursive: true });
-        const tempPath = `${outputPath}.${process.pid}.probe`;
-        await fsp.writeFile(tempPath, input);
+    private static async probeDuration(songPath: string): Promise<number> {
+        const output = await MediaService.runFfprobe(['-show_entries', 'format=duration', songPath]);
+        const duration = parseFloat(output);
+        if (isNaN(duration)) {
+            return 0;
+        }
+        return duration;
+    }
 
-        const output = await new Promise<string>((resolve, reject) => {
-            const args = ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', tempPath];
-            const ffprobe = spawn('ffprobe', args);
+    private static async probeBitrate(songPath: string): Promise<number> {
+        const args = ['-select_streams', 'a:0', '-show_entries', 'stream=bit_rate', songPath];
+        const output = await MediaService.runFfprobe(args);
+        const bitrate = parseInt(output, 10);
+        if (isNaN(bitrate)) {
+            return DEFAULT_BITRATE;
+        }
+        return bitrate;
+    }
+
+    private static runFfprobe(args: string[]): Promise<string> {
+        return new Promise((resolve, reject) => {
+            const ffprobe = spawn('ffprobe', ['-v', 'error', '-of', 'csv=p=0', ...args]);
             let stdout = '';
             ffprobe.stdout.on('data', (chunk) => {
                 stdout += chunk;
@@ -107,23 +144,12 @@ export class MediaService {
             ffprobe.on('close', () => {
                 resolve(stdout);
             });
-        }).finally(() => fsp.rm(tempPath, { force: true }));
-
-        const duration = parseFloat(output);
-        if (isNaN(duration)) {
-            return 0;
-        }
-        return duration;
+        });
     }
 
-    private static async runFfmpeg(input: Buffer, args: string[], outputPath: string): Promise<void> {
-        await fsp.mkdir(path.dirname(outputPath), { recursive: true });
-        const tempPath = `${outputPath}.${process.pid}.tmp`;
-
-        await new Promise<void>((resolve, reject) => {
-            const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y', '-i', 'pipe:0', ...args, tempPath]);
-            // ffmpeg stops reading early with -t
-            ffmpeg.stdin.on('error', () => {});
+    private static runFfmpeg(args: string[]): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const ffmpeg = spawn('ffmpeg', ['-v', 'error', ...args]);
             ffmpeg.on('error', reject);
             ffmpeg.on('close', (code) => {
                 if (code !== 0) {
@@ -132,9 +158,6 @@ export class MediaService {
                 }
                 resolve();
             });
-            ffmpeg.stdin.end(input);
         });
-
-        await fsp.rename(tempPath, outputPath);
     }
 }
