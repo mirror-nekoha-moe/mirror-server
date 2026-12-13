@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS idx_api_keys_osu_uid ON public.api_keys (osu_uid);
