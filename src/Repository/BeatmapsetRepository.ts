@@ -4,6 +4,7 @@ import { BeatmapsetRow, OszSizeRow, SearchCondition, SearchFilters } from '@Mode
 
 const SEARCH_PAGE_SIZE = 100;
 const TEXT_SEARCH_COLUMNS = ['title', 'artist', 'title_unicode', 'artist_unicode', 'creator', 'tags', 'source'];
+const FUZZY_SEARCH_COLUMNS = ['title', 'artist', 'title_unicode', 'artist_unicode', 'creator', 'source'];
 
 function conditionSql(column: string, condition: SearchCondition, addParam: (value: unknown) => string): string {
     const value = condition.value;
@@ -88,11 +89,21 @@ export class BeatmapsetRepository {
             return `$${values.length}`;
         };
 
-        if (filters.text !== null) {
-            const placeholder = addParam(`%${filters.text}%`);
+        const similarities = [];
+        for (const word of filters.words) {
             const textClauses = [];
+            const likePlaceholder = addParam(`%${word}%`);
             for (const column of TEXT_SEARCH_COLUMNS) {
-                textClauses.push(`${column} ILIKE ${placeholder}`);
+                textClauses.push(`${column} ILIKE ${likePlaceholder}`);
+            }
+            if (filters.fuzzy) {
+                const wordPlaceholder = addParam(word);
+                const columnSimilarities = [];
+                for (const column of FUZZY_SEARCH_COLUMNS) {
+                    textClauses.push(`${wordPlaceholder} <% ${column}`);
+                    columnSimilarities.push(`word_similarity(${wordPlaceholder}, ${column})`);
+                }
+                similarities.push(`GREATEST(${columnSimilarities.join(', ')})`);
             }
             where.push(`(${textClauses.join(' OR ')})`);
         }
@@ -136,11 +147,16 @@ export class BeatmapsetRepository {
             nullsOrder = '';
         }
 
+        let orderSql = `${filters.sortColumn} ${filters.sortDirection} ${nullsOrder}`;
+        if (filters.fuzzy) {
+            orderSql = `${similarities.join(' + ')} DESC, ${orderSql}`;
+        }
+
         const offset = (filters.page - 1) * SEARCH_PAGE_SIZE;
         const query = `
             SELECT * FROM ${beatmapsetTable}
             ${whereSql}
-            ORDER BY ${filters.sortColumn} ${filters.sortDirection} ${nullsOrder}
+            ORDER BY ${orderSql}
             LIMIT ${SEARCH_PAGE_SIZE} OFFSET ${offset}
         `;
 

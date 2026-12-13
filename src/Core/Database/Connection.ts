@@ -19,6 +19,8 @@ const pool = new Pool({
     connectionTimeoutMillis: Environment.env.PG_CONN_TIMEOUT,
     idleTimeoutMillis: Environment.env.PG_IDLE_TIMEOUT,
     statement_timeout: Environment.env.PG_STATEMENT_TIMEOUT,
+
+    options: '-c pg_trgm.word_similarity_threshold=0.45',
 });
 
 export class Database {

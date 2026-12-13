@@ -29,7 +29,8 @@ export interface SearchCondition {
 }
 
 export interface SearchFilters {
-    text: string | null;
+    words: string[];
+    fuzzy: boolean;
     statuses: string[];
     modeColumns: string[];
     setConditions: SearchCondition[];

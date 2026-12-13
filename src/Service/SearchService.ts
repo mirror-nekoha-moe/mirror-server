@@ -267,7 +267,11 @@ export class SearchService {
         }
 
         const filters = SearchService.parseFilters(query);
-        const rows = await BeatmapsetRepository.search(filters);
+        let rows = await BeatmapsetRepository.search(filters);
+        if (rows.length === 0 && filters.words.length > 0 && filters.page === 1) {
+            filters.fuzzy = true;
+            rows = await BeatmapsetRepository.search(filters);
+        }
 
         const beatmapsets = [];
         if (rows.length > 0) {
@@ -386,11 +390,6 @@ export class SearchService {
             }
         }
 
-        let text: string | null = null;
-        if (words.length > 0) {
-            text = words.join(' ');
-        }
-
         const statuses = [];
         for (const status of statusList) {
             if (VALID_STATUSES.includes(status)) {
@@ -424,7 +423,8 @@ export class SearchService {
         }
 
         return {
-            text,
+            words,
+            fuzzy: false,
             statuses,
             modeColumns: Array.from(modeColumns),
             setConditions,
