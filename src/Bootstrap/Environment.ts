@@ -58,6 +58,7 @@ export interface EnvType {
     MEDIA_DIR: string;
     LOG_DIR: string;
     STREAM_CHUNK_SIZE_KB: number;
+    PREVIEW_SECONDS: number;
     PORT: number;
     METRICS_PORT: number;
     DOMAIN: string;
@@ -127,6 +128,7 @@ export class Environment {
             MEDIA_DIR: readString('MEDIA_DIR'),
             LOG_DIR: readString('LOG_DIR'),
             STREAM_CHUNK_SIZE_KB: readNumber('STREAM_CHUNK_SIZE_KB', 4096),
+            PREVIEW_SECONDS: readNumber('PREVIEW_SECONDS', 30),
             PORT: readNumber('PORT', 30727),
             METRICS_PORT: readNumber('METRICS_PORT', 30728),
             DOMAIN: readString('DOMAIN'),

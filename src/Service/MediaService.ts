@@ -4,8 +4,6 @@ import { spawn } from 'child_process';
 import { Environment } from '@Bootstrap/Environment';
 import { OszService, OsuFile } from '@Service/OszService';
 
-const PREVIEW_SECONDS = 10;
-
 function readOsuValue(osuFile: Buffer, key: string): string | null {
     // \s would run into the next line when the value is empty
     const pattern = new RegExp(`^${key}:[ \\t]*(\\S[^\\r\\n]*?)[ \\t\\r]*$`, 'm');
@@ -72,7 +70,8 @@ export class MediaService {
             startSeconds = duration / 2;
         }
         const start = String(startSeconds);
-        const args = ['-ss', start, '-t', String(PREVIEW_SECONDS), '-vn', '-f', 'mp3'];
+        const length = String(Environment.env.PREVIEW_SECONDS);
+        const args = ['-ss', start, '-t', length, '-vn', '-f', 'mp3'];
         try {
             await MediaService.runFfmpeg(audioFile, [...args, '-c:a', 'copy'], cachePath);
         } catch {
