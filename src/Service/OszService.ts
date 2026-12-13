@@ -10,7 +10,7 @@ import { Environment } from '@Bootstrap/Environment';
 
 const VIDEO_EXTENSIONS = /\.(avi|flv|mp4|mov|wmv|m4v|mkv)$/i;
 const EOCD_SIZE = 22;
-const MAX_COMMENT_SIZE = 65535;
+const TAIL_SIZE = 256 * 1024;
 
 const gzip = promisify(zlib.gzip);
 const gunzip = promisify(zlib.gunzip);
@@ -20,12 +20,23 @@ function osuCacheKey(md5: string): string {
 }
 
 class FileReader extends RandomAccessReader {
-    constructor(private filePath: string) {
+    constructor(private filePath: string, private tail: Buffer, private tailStart: number) {
         super();
     }
 
     _readStreamForRange(start: number, end: number) {
-        return fs.createReadStream(this.filePath, { start, end: end - 1 });
+        const chunkSize = Environment.env.STREAM_CHUNK_SIZE_KB * 1024;
+        return fs.createReadStream(this.filePath, { start, end: end - 1, highWaterMark: chunkSize });
+    }
+
+    read(buffer: Buffer, offset: number, length: number, position: number, callback: (err: Error | null) => void): void {
+        if (position < this.tailStart) {
+            super.read(buffer, offset, length, position, callback);
+            return;
+        }
+        const start = position - this.tailStart;
+        this.tail.copy(buffer, offset, start, start + length);
+        callback(null);
     }
 }
 
@@ -86,6 +97,24 @@ export class OszService {
         return osuFiles;
     }
 
+    // stops at the first .osu file where find returns something
+    static async findInOsuFiles<T>(filePath: string, find: (osuFile: Buffer) => T | null): Promise<T | null> {
+        const zipfile = await OszService.open(filePath);
+        let found: T | null = null;
+
+        await OszService.walk(zipfile, async (entry) => {
+            if (found !== null || isDirectory(entry) || !entry.fileName.endsWith('.osu')) {
+                return;
+            }
+            const buffer = await OszService.readEntry(zipfile, entry);
+            if (buffer !== null) {
+                found = find(buffer);
+            }
+        });
+
+        return found;
+    }
+
     static async getCachedOsuFile(md5: string): Promise<Buffer | null> {
         const cached = await Cache.getBuffer(osuCacheKey(md5));
         if (!cached) {
@@ -133,32 +162,9 @@ export class OszService {
     }
 
     private static async open(filePath: string): Promise<ZipFile> {
-        try {
-            return await OszService.openFull(filePath);
-        } catch (err) {
-            if (!String(err).includes('Invalid comment length')) {
-                throw err;
-            }
-            return await OszService.openWithoutTrailer(filePath);
-        }
-    }
-
-    private static openFull(filePath: string): Promise<ZipFile> {
-        return new Promise((resolve, reject) => {
-            yauzl.open(filePath, { lazyEntries: true }, (err, zipfile) => {
-                if (err || !zipfile) {
-                    reject(err ?? new Error('Failed to open zip'));
-                    return;
-                }
-                resolve(zipfile);
-            });
-        });
-    }
-
-    // old .osz files have a multipart boundary stuck after the zip end
-    private static async openWithoutTrailer(filePath: string): Promise<ZipFile> {
-        const zipSize = await OszService.findZipEnd(filePath);
-        const reader = new FileReader(filePath);
+        const { tail, tailStart } = await OszService.readTail(filePath);
+        const zipSize = tailStart + OszService.findZipEnd(tail);
+        const reader = new FileReader(filePath, tail, tailStart);
 
         return new Promise((resolve, reject) => {
             yauzl.fromRandomAccessReader(reader, zipSize, { lazyEntries: true }, (err, zipfile) => {
@@ -171,24 +177,28 @@ export class OszService {
         });
     }
 
-    private static async findZipEnd(filePath: string): Promise<number> {
+    private static async readTail(filePath: string): Promise<{ tail: Buffer; tailStart: number }> {
         const file = await fsp.open(filePath, 'r');
         try {
             const stat = await file.stat();
-            const tailSize = Math.min(stat.size, EOCD_SIZE + MAX_COMMENT_SIZE);
+            const tailSize = Math.min(stat.size, TAIL_SIZE);
             const tailStart = stat.size - tailSize;
             const tail = Buffer.alloc(tailSize);
             await file.read(tail, 0, tailSize, tailStart);
-
-            const eocdIndex = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-            if (eocdIndex === -1) {
-                throw new Error('No end of central directory found');
-            }
-            const commentLength = tail.readUInt16LE(eocdIndex + 20);
-            return tailStart + eocdIndex + EOCD_SIZE + commentLength;
+            return { tail, tailStart };
         } finally {
             await file.close();
         }
+    }
+
+    // old .osz files might have a multipart boundary stuck after the zip end
+    private static findZipEnd(tail: Buffer): number {
+        const eocdIndex = tail.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+        if (eocdIndex === -1) {
+            throw new Error('No end of central directory found');
+        }
+        const commentLength = tail.readUInt16LE(eocdIndex + 20);
+        return eocdIndex + EOCD_SIZE + commentLength;
     }
 
     // with lazyEntries nothing is read until readEntry()

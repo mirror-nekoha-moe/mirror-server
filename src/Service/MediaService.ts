@@ -6,10 +6,10 @@ import { OszService, OsuFile } from '@Service/OszService';
 
 const PREVIEW_SECONDS = 10;
 
-function readOsuValue(osuFile: OsuFile, key: string): string | null {
+function readOsuValue(osuFile: Buffer, key: string): string | null {
     // \s would run into the next line when the value is empty
     const pattern = new RegExp(`^${key}:[ \\t]*(\\S[^\\r\\n]*?)[ \\t\\r]*$`, 'm');
-    const match = osuFile.buffer.toString('utf-8').match(pattern);
+    const match = osuFile.toString('utf-8').match(pattern);
     if (!match) {
         return null;
     }
@@ -37,11 +37,10 @@ export class MediaService {
     }
 
     static async findAudio(oszPath: string): Promise<{ name: string; previewTime: number } | null> {
-        const osuFiles = await OszService.readOsuFiles(oszPath);
-        for (const osuFile of osuFiles) {
+        return OszService.findInOsuFiles(oszPath, (osuFile) => {
             const name = readOsuValue(osuFile, 'AudioFilename');
             if (name === null) {
-                continue;
+                return null;
             }
 
             let previewTime = parseInt(readOsuValue(osuFile, 'PreviewTime') ?? '', 10);
@@ -49,8 +48,7 @@ export class MediaService {
                 previewTime = -1;
             }
             return { name, previewTime };
-        }
-        return null;
+        });
     }
 
     static async getPreview(beatmapsetId: number, oszPath: string, oszModified: Date): Promise<string | null> {
@@ -74,8 +72,13 @@ export class MediaService {
             startSeconds = duration / 2;
         }
         const start = String(startSeconds);
-        const args = ['-ss', start, '-t', String(PREVIEW_SECONDS), '-vn', '-b:a', '128k', '-f', 'mp3'];
-        await MediaService.runFfmpeg(audioFile, args, cachePath);
+        const args = ['-ss', start, '-t', String(PREVIEW_SECONDS), '-vn', '-f', 'mp3'];
+        try {
+            await MediaService.runFfmpeg(audioFile, [...args, '-c:a', 'copy'], cachePath);
+        } catch {
+            // only mp3 can be copied, other audio files have to be re-encoded
+            await MediaService.runFfmpeg(audioFile, [...args, '-b:a', '256k'], cachePath);
+        }
         return cachePath;
     }
 

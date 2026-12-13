@@ -111,7 +111,7 @@ export class FileController {
         }
 
         const beatmapsets = await BeatmapsetRepository.getByIds(ids);
-        const files: { filePath: string; name: string; size: number }[] = [];
+        const files: { filePath: string; name: string; size: number; modified: Date }[] = [];
         for (const beatmapset of beatmapsets) {
             if (!beatmapset.downloaded || beatmapset.missing_audio || beatmapset.dmca) {
                 continue;
@@ -121,7 +121,7 @@ export class FileController {
                 continue;
             }
             const name = safeFileName(`${beatmapset.id} ${beatmapset.artist} - ${beatmapset.title}.osz`);
-            files.push({ filePath: osz.filePath, name, size: osz.size });
+            files.push({ filePath: osz.filePath, name, size: osz.size, modified: osz.modified });
         }
         if (files.length === 0) {
             sendError(res, 404, 'None of the beatmapsets are downloaded');
@@ -142,16 +142,30 @@ export class FileController {
         });
         archive.pipe(res);
 
-        for (const file of files) {
-            archive.file(file.filePath, { name: file.name });
-        }
-        // errors go to the 'error' handler
-        archive.finalize().catch(() => {});
-
         res.on('finish', () => {
             for (const file of files) {
                 DownloadService.recordDownload(file.size);
             }
+        });
+
+        try {
+            for (const file of files) {
+                await FileController.appendFile(archive, file.filePath, file.name, file.modified);
+            }
+        } catch (err) {
+            archive.destroy(err as Error);
+            return;
+        }
+        archive.finalize().catch(() => {});
+    }
+
+    private static appendFile(archive: ZipArchive, filePath: string, name: string, modified: Date): Promise<void> {
+        return new Promise((resolve, reject) => {
+            const chunkSize = Environment.env.STREAM_CHUNK_SIZE_KB * 1024;
+            const fileStream = fs.createReadStream(filePath, { highWaterMark: chunkSize });
+            fileStream.on('error', reject);
+            fileStream.on('end', () => resolve());
+            archive.append(fileStream, { name, date: modified });
         });
     }
 
