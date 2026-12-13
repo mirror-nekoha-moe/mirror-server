@@ -6,6 +6,7 @@ import { OszService, OsuFile } from '@Service/OszService';
 
 const DEFAULT_BITRATE = 256000;
 const WARMUP_SECONDS = 1;
+const FADE_IN_SECONDS = 0.5;
 
 function readOsuValue(osuFile: Buffer, key: string): string | null {
     // \s would run into the next line when the value is empty
@@ -92,6 +93,7 @@ export class MediaService {
         const seekSeconds = Math.max(startSeconds - WARMUP_SECONDS, 0);
         const skipSeconds = startSeconds - seekSeconds;
         const bitrate = await MediaService.probeBitrate(songPath);
+        const fadeIn = `afade=t=in:st=${skipSeconds}:d=${FADE_IN_SECONDS}`;
 
         await MediaService.runFfmpeg([
             '-ss', String(seekSeconds),
@@ -99,6 +101,7 @@ export class MediaService {
             '-ss', String(skipSeconds),
             '-t', String(Environment.env.PREVIEW_SECONDS),
             '-vn',
+            '-af', fadeIn,
             '-b:a', String(bitrate),
             '-f', 'mp3',
             previewPath,
