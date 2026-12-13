@@ -32,7 +32,7 @@ export class MediaController {
      * @api {get} /api/media/:id/preview Get the audio preview
      * @apiName media-preview
      * @apiGroup Media
-     * @apiDescription Returns a 10 second mp3 preview.
+     * @apiDescription Returns a 30 second mp3 preview.
      * @apiParam {Number} id Beatmapset ID
      * @apiSuccess {File} audio The preview (audio/mpeg)
      * @apiError 400 Invalid beatmapset ID (must be a positive number)

@@ -1,5 +1,5 @@
 <a name="top"></a>
-# mirror.nekoha.moe v3.2.0
+# mirror.nekoha.moe v3.2.1
 
 REST API documentation for mirror.nekoha.moe
 
@@ -965,7 +965,7 @@ curl -X GET https://mirror.nekoha.moe/api/osz/12345/content
 ## <a name='Get-the-audio-preview'></a> Get the audio preview
 [Back to top](#top)
 
-<p>Returns a 10 second mp3 preview.</p>
+<p>Returns a 30 second mp3 preview.</p>
 
 ```
 GET /api/media/:id/preview
