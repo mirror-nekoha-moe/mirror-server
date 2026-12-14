@@ -37,6 +37,13 @@ export function readQueryString(value: unknown): string | undefined {
     return String(value);
 }
 
+export function readCookie(req: Request, name: string): string | undefined {
+    const cookies = (req.headers.cookie ?? '').split('; ');
+    const prefix = `${name}=`;
+    const cookie = cookies.find((entry) => entry.startsWith(prefix));
+    return cookie?.slice(prefix.length);
+}
+
 export interface ByteRange {
     start: number;
     end: number;
