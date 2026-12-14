@@ -45,6 +45,10 @@ export class Cache {
         await redis.set(key, value, 'EX', ttlSeconds);
     }
 
+    static async remove(key: string): Promise<void> {
+        await redis.del(key);
+    }
+
     static async incrementBy(key: string, amount: number, ttlSeconds: number): Promise<void> {
         await redis.multi()
             .incrby(key, amount)
