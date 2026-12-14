@@ -2,6 +2,12 @@ import path from 'path';
 import dotenv from 'dotenv';
 
 const REQUIRED_VARS = [
+    'DOMAIN',
+
+    // osu! OAuth
+    'OSU_API_CLIENT_ID',
+    'OSU_API_CLIENT_SECRET',
+
     // PostgreSQL
     'PG_HOSTNAME',
     'PG_USERNAME',
@@ -32,6 +38,9 @@ const REQUIRED_VARS = [
 ];
 
 export interface EnvType {
+    OSU_API_CLIENT_ID: string;
+    OSU_API_CLIENT_SECRET: string;
+
     PG_HOSTNAME: string;
     PG_USERNAME: string;
     PG_PASSWORD: string;
@@ -102,6 +111,9 @@ export class Environment {
         }
 
         Environment.env = {
+            OSU_API_CLIENT_ID: readString('OSU_API_CLIENT_ID'),
+            OSU_API_CLIENT_SECRET: readString('OSU_API_CLIENT_SECRET'),
+
             PG_HOSTNAME: readString('PG_HOSTNAME'),
             PG_USERNAME: readString('PG_USERNAME'),
             PG_PASSWORD: readString('PG_PASSWORD'),
