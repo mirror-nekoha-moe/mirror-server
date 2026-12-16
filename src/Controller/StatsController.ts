@@ -92,7 +92,6 @@ export class StatsController {
      * @api {get} /api/api-call-stats Get osu! API call statistics (last 6 hours, per minute)
      * @apiName api-call-stats
      * @apiGroup Stats
-     * @apiSuccess {Array} v1 Array of { minute, calls } for API v1
      * @apiSuccess {Array} v2 Array of { minute, calls } for API v2
      */
     static async getApiCallStats(req: Request, res: Response): Promise<void> {

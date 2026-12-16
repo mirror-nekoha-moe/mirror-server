@@ -15,7 +15,6 @@ export interface DataServed {
 }
 
 export interface ApiCallStats {
-    v1: ApiCallRow[];
     v2: ApiCallRow[];
 }
 
@@ -91,12 +90,9 @@ export class StatsService {
         }
 
         const since = new Date(Date.now() - API_CALL_WINDOW_MS);
-        const [v1, v2] = await Promise.all([
-            StatsRepository.getApiCallsV1(since),
-            StatsRepository.getApiCallsV2(since),
-        ]);
+        const v2 = await StatsRepository.getApiCallsV2(since);
 
-        const payload = { v1, v2 };
+        const payload = { v2 };
         await Cache.setJson(cacheKey, payload, API_CALL_CACHE_SECONDS);
         return payload;
     }

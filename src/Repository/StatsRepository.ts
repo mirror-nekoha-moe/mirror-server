@@ -57,15 +57,6 @@ export class StatsRepository {
         return res.rows[0];
     }
 
-    // beatmap-fetcher writes and prunes these
-    static async getApiCallsV1(since: Date): Promise<ApiCallRow[]> {
-        const res = await Database.query<ApiCallRow>(
-            `SELECT minute, calls FROM api_calls_v1 WHERE minute >= $1 ORDER BY minute ASC`,
-            [since]
-        );
-        return res.rows;
-    }
-
     static async getApiCallsV2(since: Date): Promise<ApiCallRow[]> {
         const res = await Database.query<ApiCallRow>(
             `SELECT minute, calls FROM api_calls_v2 WHERE minute >= $1 ORDER BY minute ASC`,

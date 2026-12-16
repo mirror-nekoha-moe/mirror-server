@@ -1168,6 +1168,5 @@ GET /api/api-call-stats
 
 | Name     | Type       | Description                           |
 |----------|------------|---------------------------------------|
-| v1 | `Array` | <p>Array of { minute, calls } for API v1</p> |
 | v2 | `Array` | <p>Array of { minute, calls } for API v2</p> |
 
