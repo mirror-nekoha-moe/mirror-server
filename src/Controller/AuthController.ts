@@ -4,6 +4,7 @@ import { parseId, readCookie, readQueryString, sendError } from '@Core/Http/Http
 import { ApiKeyService, MAX_API_KEYS } from '@Service/ApiKeyService';
 import { OsuAuthService, OsuUser } from '@Service/OsuAuthService';
 import { SessionService, SESSION_TTL_SECONDS } from '@Service/SessionService';
+import { UserService } from '@Service/UserService';
 import { ApiKeyView } from '@View/ApiKeyView';
 import { UserView } from '@View/UserView';
 
@@ -49,6 +50,7 @@ export class AuthController {
         }
 
         const user = await OsuAuthService.getUser(code);
+        await UserService.saveUser(user);
         const token = await SessionService.create(user);
 
         res.clearCookie(STATE_COOKIE, COOKIE_OPTIONS);

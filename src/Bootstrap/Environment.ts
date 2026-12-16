@@ -71,6 +71,7 @@ export interface EnvType {
     PORT: number;
     METRICS_PORT: number;
     DOMAIN: string;
+    ADMIN_OSU_UID: number;
 
     QBIT_URL: string;
     QBIT_USERNAME: string;
@@ -144,6 +145,7 @@ export class Environment {
             PORT: readNumber('PORT', 30727),
             METRICS_PORT: readNumber('METRICS_PORT', 30728),
             DOMAIN: readString('DOMAIN'),
+            ADMIN_OSU_UID: readNumber('ADMIN_OSU_UID', 0),
 
             QBIT_URL: readString('QBIT_URL'),
             QBIT_USERNAME: readString('QBIT_USERNAME'),

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS public.users (
+    osu_uid BIGINT PRIMARY KEY,
+    username TEXT NOT NULL,
+    admin BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
