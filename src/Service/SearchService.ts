@@ -35,13 +35,14 @@ const SORT_COLUMNS = new Map<string, string>([
 ]);
 
 // [query param, table, column, value type]
-const BOOL_PARAMS: [string, 'set' | 'beatmap', string, 'bool' | 'exists'][] = [
+const BOOL_PARAMS: [string, 'set' | 'beatmap', string, 'bool' | 'exists' | 'dmca'][] = [
     ['video', 'set', 'video', 'bool']
     ,['storyboard', 'set', 'storyboard', 'bool']
     ,['nsfw', 'set', 'nsfw', 'bool']
     ,['spotlight', 'set', 'spotlight', 'bool']
     ,['scoreable', 'set', 'is_scoreable', 'bool']
     ,['unavailable', 'set', 'download_disabled', 'bool']
+    ,['dmca', 'set', 'more_information', 'dmca']
     ,['deleted', 'set', 'deleted_at', 'exists']
     ,['downloaded', 'set', 'downloaded', 'bool']
     ,['lazer', 'beatmap', 'lazer_only', 'bool']
@@ -333,6 +334,9 @@ export class SearchService {
             const condition: SearchCondition = { column, operator: '=', value };
             if (type === 'exists') {
                 condition.kind = 'exists';
+            }
+            if (type === 'dmca') {
+                condition.kind = 'dmca';
             }
             if (table === 'set') {
                 setConditions.push(condition);

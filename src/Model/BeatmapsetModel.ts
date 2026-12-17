@@ -25,7 +25,7 @@ export interface SearchCondition {
     column: string;
     operator: SearchOperator;
     value: number | string | boolean | Date;
-    kind?: 'exists' | 'array';
+    kind?: 'exists' | 'array' | 'dmca';
 }
 
 export interface SearchFilters {

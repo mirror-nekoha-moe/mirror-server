@@ -132,6 +132,7 @@ export class BeatmapsetController {
      * @apiParam {String}  [spotlight]   true or false
      * @apiParam {String}  [scoreable]   true or false
      * @apiParam {String}  [unavailable] Download disabled on osu!, true or false
+     * @apiParam {String}  [dmca]        Has a DMCA notice on osu!, true or false
      * @apiParam {String}  [deleted]     Deleted on osu!, true or false
      * @apiParam {String}  [lazer]       Has a lazer only difficulty, true or false
      * @apiParam {String}  [downloaded=true] Stored on the mirror, true, false or any

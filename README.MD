@@ -591,6 +591,7 @@ GET /api/beatmapsets/search
 | spotlight | `String` | **optional** <p>true or false</p> |
 | scoreable | `String` | **optional** <p>true or false</p> |
 | unavailable | `String` | **optional** <p>Download disabled on osu!, true or false</p> |
+| dmca | `String` | **optional** <p>Has a DMCA notice on osu!, true or false</p> |
 | deleted | `String` | **optional** <p>Deleted on osu!, true or false</p> |
 | lazer | `String` | **optional** <p>Has a lazer only difficulty, true or false</p> |
 | downloaded | `String` | **optional** <p>Stored on the mirror, true, false or any</p>_Default value: true_<br> |

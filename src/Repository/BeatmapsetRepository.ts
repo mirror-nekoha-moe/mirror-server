@@ -20,6 +20,12 @@ function conditionSql(column: string, condition: SearchCondition, addParam: (val
             }
             return `${column} IS NULL`;
         }
+        if (condition.kind === 'dmca') {
+            if (wanted) {
+                return `${column} ILIKE '%gist.github%'`;
+            }
+            return `(${column} ILIKE '%gist.github%') IS NOT TRUE`;
+        }
         if (wanted) {
             return `${column} IS TRUE`;
         }
