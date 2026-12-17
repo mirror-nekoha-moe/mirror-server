@@ -7,6 +7,7 @@ import { OszService, OsuFile } from '@Service/OszService';
 const PREVIEW_QUALITY = 0;
 const WARMUP_SECONDS = 1;
 const FADE_IN_SECONDS = 0.5;
+const FFMPEG_TIMEOUT_MS = 30000;
 
 function readOsuValue(osuFile: Buffer, key: string): string | null {
     // \s would run into the next line when the value is empty
@@ -159,7 +160,11 @@ export class MediaService {
 
     private static runFfmpeg(args: string[]): Promise<void> {
         return new Promise((resolve, reject) => {
-            const ffmpeg = spawn('ffmpeg', ['-v', 'error', ...args]);
+            const ffmpeg = spawn('ffmpeg', ['-v', 'error', ...args], {
+                timeout: FFMPEG_TIMEOUT_MS,
+                // ffmpeg ignores SIGTERM when it hangs
+                killSignal: 'SIGKILL',
+            });
             ffmpeg.on('error', reject);
             ffmpeg.on('close', (code) => {
                 if (code !== 0) {
