@@ -53,6 +53,24 @@ export class MediaService {
         });
     }
 
+    static async findSongs(oszPath: string): Promise<string[]> {
+        const wanted = new Set<string>();
+        for (const osuFile of await OszService.readOsuFiles(oszPath)) {
+            const name = readOsuValue(osuFile.buffer, 'AudioFilename');
+            if (name !== null) {
+                wanted.add(name.replace(/\\/g, '/').toLowerCase());
+            }
+        }
+
+        const songs = [];
+        for (const entry of await OszService.listEntries(oszPath)) {
+            if (wanted.has(entry.name.toLowerCase())) {
+                songs.push(entry.name);
+            }
+        }
+        return songs;
+    }
+
     static async getPreview(beatmapsetId: number, oszPath: string, oszModified: Date): Promise<string | null> {
         const cachePath = path.join(Environment.env.MEDIA_DIR, 'preview', `${beatmapsetId}.mp3`);
         if (await MediaService.isCached(cachePath, oszModified)) {
