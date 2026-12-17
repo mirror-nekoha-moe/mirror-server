@@ -12,6 +12,15 @@ export class ApiKeyRepository {
         return res.rows;
     }
 
+    static async exists(apiKey: string): Promise<boolean> {
+        const res = await Database.query(`
+            SELECT 1
+            FROM api_keys
+            WHERE api_key = $1
+        `, [apiKey]);
+        return res.rows.length > 0;
+    }
+
     static async insertKey(apiKey: Omit<ApiKeyRow, 'id'>): Promise<ApiKeyRow> {
         const res = await Database.query<ApiKeyRow>(`
             INSERT INTO api_keys (api_key, osu_uid, name)

@@ -32,6 +32,7 @@ export function registerRoutes(app: Express): void {
 
     // Media
     app.get('/api/media/:id/preview', handle(MediaController.getPreview, 'Failed to fetch preview'));
+    app.get('/api/media/:id/audio', handle(MediaController.getAudio, 'Failed to fetch audio'));
 
     // Archives
     app.get('/api/archive', handle(ArchiveController.listArchives, 'Failed to fetch archives'));

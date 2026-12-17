@@ -9,6 +9,13 @@ export class ApiKeyService {
         return ApiKeyRepository.getByOsuUid(osuUid);
     }
 
+    static async isValid(apiKey: string | undefined): Promise<boolean> {
+        if (!apiKey) {
+            return false;
+        }
+        return ApiKeyRepository.exists(apiKey);
+    }
+
     static async generateKey(osuUid: number, name: string): Promise<ApiKeyRow | null> {
         const apiKeys = await ApiKeyRepository.getByOsuUid(osuUid);
         if (apiKeys.length >= MAX_API_KEYS) {
