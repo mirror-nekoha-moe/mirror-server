@@ -2,6 +2,7 @@ import path from 'path';
 import { Request, Response } from 'express';
 import { parseId, sendError } from '@Core/Http/Http';
 import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
+import { ApiKeyService } from '@Service/ApiKeyService';
 import { StorageService } from '@Service/StorageService';
 import { OszService } from '@Service/OszService';
 import { MediaService } from '@Service/MediaService';
@@ -59,33 +60,66 @@ export class MediaController {
      * @api {get} /api/media/:id/audio Get the full song
      * @apiName media-audio
      * @apiGroup Media
-     * @apiDescription Returns the audio file.
+     * @apiDescription Returns the audio file, or a zip if the beatmapset has several songs. Needs an API key.
+     * @apiHeader {String} X-API-Key Your API key
      * @apiParam {Number} id Beatmapset ID
-     * @apiSuccess {File} audio The song (mp3 or ogg)
+     * @apiSuccess {File} audio The song (mp3 or ogg), or a zip with all songs
      * @apiError 400 Invalid beatmapset ID (must be a positive number)
+     * @apiError 401 Missing or invalid API key
      * @apiError 404 Beatmapset not found, not downloaded, or has no audio
      * @apiExample {curl} Example usage:
-     *     curl -O https://mirror.nekoha.moe/api/media/12345/audio
+     *     curl -OJ -H "X-API-Key: YOUR_KEY" https://mirror.nekoha.moe/api/media/12345/audio
      */
     static async getAudio(req: Request, res: Response): Promise<void> {
+        const validKey = await ApiKeyService.isValid(req.header('x-api-key'));
+        if (!validKey) {
+            sendError(res, 401, 'Missing or invalid API key');
+            return;
+        }
+
         const osz = await MediaController.findOsz(req, res);
         if (!osz) {
             return;
         }
 
-        const audio = await MediaService.findAudio(osz.filePath);
-        if (audio === null) {
+        const songs = await MediaService.findSongs(osz.filePath);
+        if (songs.length === 0) {
             sendError(res, 404, 'No audio in this beatmapset');
             return;
         }
-        const audioFile = await OszService.readFile(osz.filePath, audio.name);
-        if (audioFile === null) {
-            sendError(res, 404, 'Audio file missing from the .osz');
+        if (songs.length > 1) {
+            MediaController.sendSongsZip(osz.id, osz.filePath, songs, res);
             return;
         }
 
-        res.type(path.extname(audio.name));
-        res.send(audioFile);
+        const song = await OszService.streamFile(osz.filePath, songs[0]);
+        if (song === null) {
+            sendError(res, 500, 'Failed to read audio file');
+            return;
+        }
+
+        song.stream.on('error', (err) => {
+            console.error('Error streaming audio:', err);
+            res.destroy(err);
+        });
+        res.on('close', () => song.stream.destroy());
+        res.attachment(`${osz.id}${path.extname(songs[0])}`);
+        res.setHeader('Content-Length', song.sizeBytes);
+        song.stream.pipe(res);
+    }
+
+    private static sendSongsZip(id: number, filePath: string, songs: string[], res: Response): void {
+        const archive = OszService.createArchive(filePath, (name) => songs.includes(name));
+        archive.on('error', (err) => {
+            console.error('Archiver error:', err);
+            if (res.headersSent) {
+                res.destroy(err);
+                return;
+            }
+            sendError(res, 500, 'Failed to zip audio files');
+        });
+        res.attachment(`${id}.zip`);
+        archive.pipe(res);
     }
 
     private static async findOsz(req: Request, res: Response): Promise<{ id: number; filePath: string; modified: Date } | null> {
