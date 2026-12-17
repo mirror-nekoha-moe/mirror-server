@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import fsp from 'fs/promises';
 import zlib from 'zlib';
+import { Readable } from 'stream';
 import { promisify } from 'util';
 import yauzl, { Entry, RandomAccessReader, ZipFile } from 'yauzl';
 import { ZipArchive } from 'archiver';
@@ -53,6 +54,11 @@ export interface OsuFile {
     name: string;
     md5: string;
     buffer: Buffer;
+}
+
+export interface OszStream {
+    stream: Readable;
+    sizeBytes: number;
 }
 
 function isDirectory(entry: Entry): boolean {
@@ -146,14 +152,36 @@ export class OszService {
         return found;
     }
 
-    // failures show up as archive 'error' events
+    static async streamFile(filePath: string, name: string): Promise<OszStream | null> {
+        const zipfile = await OszService.open(filePath);
+        let found: OszStream | null = null;
+
+        await OszService.walk(zipfile, async (entry) => {
+            if (found !== null || entry.fileName !== name) {
+                return;
+            }
+            const stream = await OszService.openEntry(zipfile, entry);
+            found = { stream, sizeBytes: entry.uncompressedSize };
+        });
+
+        return found;
+    }
+
     static createArchiveWithoutVideo(filePath: string): ZipArchive {
+        return OszService.createArchive(filePath, (name) => !VIDEO_EXTENSIONS.test(name));
+    }
+
+    static createArchive(filePath: string, isWanted: (name: string) => boolean): ZipArchive {
         // store = no recompression
         const archive = new ZipArchive({ store: true });
 
         OszService.open(filePath)
             .then((zipfile) => {
-                return OszService.walk(zipfile, (entry) => OszService.appendEntry(archive, zipfile, entry));
+                return OszService.walk(zipfile, async (entry) => {
+                    if (isWanted(entry.fileName)) {
+                        await OszService.appendEntry(archive, zipfile, entry);
+                    }
+                });
             })
             .then(() => archive.finalize())
             .catch((err) => archive.destroy(err));
@@ -215,6 +243,18 @@ export class OszService {
         });
     }
 
+    private static openEntry(zipfile: ZipFile, entry: Entry): Promise<Readable> {
+        return new Promise((resolve, reject) => {
+            zipfile.openReadStream(entry, (err, stream) => {
+                if (err || !stream) {
+                    reject(err ?? new Error('Failed to open zip entry'));
+                    return;
+                }
+                resolve(stream);
+            });
+        });
+    }
+
     private static readEntry(zipfile: ZipFile, entry: Entry): Promise<Buffer | null> {
         return new Promise((resolve) => {
             zipfile.openReadStream(entry, (err, stream) => {
@@ -231,9 +271,6 @@ export class OszService {
     }
 
     private static appendEntry(archive: ZipArchive, zipfile: ZipFile, entry: Entry): Promise<void> {
-        if (VIDEO_EXTENSIONS.test(entry.fileName)) {
-            return Promise.resolve();
-        }
         return new Promise((resolve) => {
             zipfile.openReadStream(entry, (err, stream) => {
                 if (err || !stream) {
