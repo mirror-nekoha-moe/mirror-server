@@ -4,7 +4,7 @@ import { spawn } from 'child_process';
 import { Environment } from '@Bootstrap/Environment';
 import { OszService, OsuFile } from '@Service/OszService';
 
-const DEFAULT_BITRATE = 256000;
+const PREVIEW_QUALITY = 0;
 const WARMUP_SECONDS = 1;
 const FADE_IN_SECONDS = 0.5;
 
@@ -92,7 +92,6 @@ export class MediaService {
         // mp3 starts with a loud spike if the frames before are missing
         const seekSeconds = Math.max(startSeconds - WARMUP_SECONDS, 0);
         const skipSeconds = startSeconds - seekSeconds;
-        const bitrate = await MediaService.probeBitrate(songPath);
         const fadeIn = `afade=t=in:st=${skipSeconds}:d=${FADE_IN_SECONDS}`;
 
         await MediaService.runFfmpeg([
@@ -102,7 +101,7 @@ export class MediaService {
             '-t', String(Environment.env.PREVIEW_SECONDS),
             '-vn',
             '-af', fadeIn,
-            '-b:a', String(bitrate),
+            '-q:a', String(PREVIEW_QUALITY),
             '-f', 'mp3',
             previewPath,
         ]);
@@ -124,16 +123,6 @@ export class MediaService {
             return 0;
         }
         return duration;
-    }
-
-    private static async probeBitrate(songPath: string): Promise<number> {
-        const args = ['-select_streams', 'a:0', '-show_entries', 'stream=bit_rate', songPath];
-        const output = await MediaService.runFfprobe(args);
-        const bitrate = parseInt(output, 10);
-        if (isNaN(bitrate)) {
-            return DEFAULT_BITRATE;
-        }
-        return bitrate;
     }
 
     private static runFfprobe(args: string[]): Promise<string> {
