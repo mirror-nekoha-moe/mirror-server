@@ -1,5 +1,5 @@
 <a name="top"></a>
-# mirror.nekoha.moe v3.2.1
+# mirror.nekoha.moe v3.3.0
 
 REST API documentation for mirror.nekoha.moe
 
@@ -1005,11 +1005,17 @@ curl -O https://mirror.nekoha.moe/api/media/12345/preview
 ## <a name='Get-the-full-song'></a> Get the full song
 [Back to top](#top)
 
-<p>Returns the audio file.</p>
+<p>Returns the audio file, or a zip if the beatmapset has several songs. Needs an API key.</p>
 
 ```
 GET /api/media/:id/audio
 ```
+
+### Headers - `Header`
+
+| Name    | Type      | Description                          |
+|---------|-----------|--------------------------------------|
+| X-API-Key | `String` | <p>Your API key</p> |
 
 ### Parameters - `Parameter`
 
@@ -1022,7 +1028,7 @@ GET /api/media/:id/audio
 Example usage:
 
 ```curl
-curl -O https://mirror.nekoha.moe/api/media/12345/audio
+curl -OJ -H "X-API-Key: YOUR_KEY" https://mirror.nekoha.moe/api/media/12345/audio
 ```
 
 ### Success response
@@ -1031,7 +1037,7 @@ curl -O https://mirror.nekoha.moe/api/media/12345/audio
 
 | Name     | Type       | Description                           |
 |----------|------------|---------------------------------------|
-| audio | `File` | <p>The song (mp3 or ogg)</p> |
+| audio | `File` | <p>The song (mp3 or ogg), or a zip with all songs</p> |
 
 ### Error response
 
@@ -1040,6 +1046,7 @@ curl -O https://mirror.nekoha.moe/api/media/12345/audio
 | Name     | Type       | Description                           |
 |----------|------------|---------------------------------------|
 | 400 |  | <p>Invalid beatmapset ID (must be a positive number)</p> |
+| 401 |  | <p>Missing or invalid API key</p> |
 | 404 |  | <p>Beatmapset not found, not downloaded, or has no audio</p> |
 
 # <a name='Stats'></a> Stats
