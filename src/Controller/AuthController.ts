@@ -20,7 +20,7 @@ const COOKIE_OPTIONS: CookieOptions = {
     sameSite: 'lax',
 };
 
-async function getSessionUser(req: Request): Promise<OsuUser | null> {
+export async function getSessionUser(req: Request): Promise<OsuUser | null> {
     const token = readCookie(req, SESSION_COOKIE);
     if (!token) {
         return null;

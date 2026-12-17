@@ -2,6 +2,7 @@ import path from 'path';
 import { Request, Response } from 'express';
 import { parseId, sendError } from '@Core/Http/Http';
 import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
+import { getSessionUser } from '@Controller/AuthController';
 import { ApiKeyService } from '@Service/ApiKeyService';
 import { StorageService } from '@Service/StorageService';
 import { OszService } from '@Service/OszService';
@@ -72,7 +73,8 @@ export class MediaController {
      */
     static async getAudio(req: Request, res: Response): Promise<void> {
         const validKey = await ApiKeyService.isValid(req.header('x-api-key'));
-        if (!validKey) {
+        const user = await getSessionUser(req);
+        if (!validKey && !user) {
             sendError(res, 401, 'Missing or invalid API key');
             return;
         }
