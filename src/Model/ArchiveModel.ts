@@ -1,4 +1,3 @@
-// beatmap-fetcher owns the table
 export interface ArchiveRow {
     month: string;
     mode: string;

@@ -1,7 +1,6 @@
 // pg gives BIGINT back as a string
 export type DbNumber = number | string;
 
-// beatmap-fetcher owns the schema
 export interface BeatmapsetRow {
     [column: string]: any;
     id: DbNumber;

@@ -1,6 +1,5 @@
 import { DbNumber } from '@Model/BeatmapsetModel';
 
-// beatmap-fetcher owns the schema
 export interface BeatmapRow {
     [column: string]: any;
     id: DbNumber;
