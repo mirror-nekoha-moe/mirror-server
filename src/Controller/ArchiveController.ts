@@ -40,6 +40,7 @@ export class ArchiveController {
      * @api {get} /api/archive/:year/:month/:mode Download a monthly archive
      * @apiName archive-download
      * @apiGroup Archive
+     * @apiSampleRequest off
      * @apiDescription Streams the zip. Downloads can be paused and resumed.
      * @apiParam {String} year  Year (YYYY)
      * @apiParam {String} month Month (MM)
@@ -102,6 +103,7 @@ export class ArchiveController {
      * @api {get} /api/archive/:year/:mode Download a yearly archive
      * @apiName archive-yearly-download
      * @apiGroup Archive
+     * @apiSampleRequest off
      * @apiDescription Streams the zip. Downloads can be paused and resumed.
      * @apiParam {String} year Year (YYYY)
      * @apiParam {String} mode std, taiko, catch or mania
@@ -129,6 +131,7 @@ export class ArchiveController {
      * @api {get} /api/archive/:year/:mode/torrent Get a yearly archive torrent file
      * @apiName archive-yearly-torrent
      * @apiGroup Archive
+     * @apiSampleRequest off
      * @apiDescription Sends the .torrent for the yearly archive.
      * @apiParam {String} year Year (YYYY)
      * @apiParam {String} mode std, taiko, catch or mania

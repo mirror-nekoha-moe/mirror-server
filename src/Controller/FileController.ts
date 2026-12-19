@@ -28,6 +28,7 @@ export class FileController {
      * @api {get} /api/beatmapsets/:id/download Download a beatmapset (.osz file)
      * @apiName download
      * @apiGroup File
+     * @apiSampleRequest off
      * @apiDescription Streams the .osz archive of the beatmapset.
      * @apiParam {Number} id Beatmapset ID
      * @apiQuery {String} [noVideo=0] Pass noVideo=1 to strip video files from the .osz (only applied when the beatmapset actually has a video)
@@ -55,6 +56,7 @@ export class FileController {
      * @api {get} /b/:id Download a beatmapset by beatmap ID
      * @apiName download-beatmap
      * @apiGroup File
+     * @apiSampleRequest off
      * @apiDescription Streams the .osz archive of the beatmap.
      * @apiParam {Number} id Beatmap ID
      * @apiQuery {String} [noVideo=0] Pass noVideo=1 to strip video files from the .osz
@@ -84,6 +86,7 @@ export class FileController {
      * @api {get} /api/zip Download several beatmapsets as one zip
      * @apiName zip
      * @apiGroup File
+     * @apiSampleRequest off
      * @apiDescription Streams a zip of up to 100 .osz files.
      * @apiQuery {String} ids Comma separated beatmapset IDs
      * @apiSuccess {File} .zip The .osz files, sets that aren't downloaded are left out

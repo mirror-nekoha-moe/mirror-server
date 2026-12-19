@@ -34,6 +34,7 @@ export class MediaController {
      * @api {get} /api/media/:id/preview Get the audio preview
      * @apiName media-preview
      * @apiGroup Media
+     * @apiSampleRequest off
      * @apiDescription Returns a 30 second mp3 preview.
      * @apiParam {Number} id Beatmapset ID
      * @apiSuccess {File} audio The preview (audio/mpeg)
@@ -61,6 +62,7 @@ export class MediaController {
      * @api {get} /api/media/:id/audio Get the full song
      * @apiName media-audio
      * @apiGroup Media
+     * @apiSampleRequest off
      * @apiDescription Returns the audio file, or a zip if the beatmapset has several songs. Needs an API key.
      * @apiHeader {String} X-API-Key Your API key
      * @apiParam {Number} id Beatmapset ID

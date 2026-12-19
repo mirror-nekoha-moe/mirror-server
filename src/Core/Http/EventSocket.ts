@@ -35,6 +35,7 @@ export class EventSocket {
      * @api {get} /api/event osu! events (WebSocket)
      * @apiName event
      * @apiGroup Events
+     * @apiSampleRequest off
      * @apiDescription Sends every osu! event as JSON. /api/ws is the same.
      * @apiSuccess {String} source     events or beatmapset_events
      * @apiSuccess {String} type       osu! event type
@@ -48,6 +49,7 @@ export class EventSocket {
      * @api {get} /api/event/beatmapset Beatmapset events (WebSocket)
      * @apiName eventBeatmapset
      * @apiGroup Events
+     * @apiSampleRequest off
      * @apiDescription Same as /api/event, only beatmapset events.
      * @apiSuccess {String} source     events or beatmapset_events
      * @apiSuccess {String} type       osu! event type
@@ -60,6 +62,7 @@ export class EventSocket {
      * @api {get} /api/scores osu! scores (WebSocket)
      * @apiName scores
      * @apiGroup Events
+     * @apiSampleRequest off
      * @apiDescription Sends every new passed osu! score as JSON, same format as osu! api v2 /scores.
      * @apiParam {String="osu","taiko","fruits","mania"} [mode] Only scores of this mode, all modes when left out
      * @apiExample {js} Example usage:
