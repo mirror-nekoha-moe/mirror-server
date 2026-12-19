@@ -1,7 +1,8 @@
 {
-  "name": "mirror.nekoha.moe",
-  "version": "3.3.0",
-  "description": "REST API documentation for mirror.nekoha.moe",
-  "title": "mirror.nekoha.moe REST API",
-  "url": "https://mirror.nekoha.moe"
+    "name": "mirror.nekoha.moe",
+    "version": "3.3.0",
+    "description": "REST API documentation for mirror.nekoha.moe",
+    "title": "mirror.nekoha.moe REST API",
+    "url": "https://mirror.nekoha.moe",
+    "sampleUrl": "https://mirror.nekoha.moe"
 }
