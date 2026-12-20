@@ -20,6 +20,7 @@ export function registerRoutes(app: Express): void {
     app.get('/api/beatmapset/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
     app.get('/api/osz/:id', handle(BeatmapsetController.getOszSize, 'Failed to fetch beatmapset'));
     app.get('/api/oszFull', handle(BeatmapsetController.getAllOszSizes, 'Failed to fetch beatmapset'));
+    app.get('/api/preview/beatmapset/:id', handle(BeatmapsetController.getPreview, 'Failed to fetch beatmapset'));
 
     // Files
     app.get('/api/beatmapsets/:id/download', handle(FileController.download, 'Failed to download beatmapset'));

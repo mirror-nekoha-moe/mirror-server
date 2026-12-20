@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { parseId, sendError } from '@Core/Http/Http';
 import { BeatmapsetService } from '@Service/BeatmapsetService';
 import { SearchService } from '@Service/SearchService';
+import { PreviewView } from '@View/PreviewView';
 
 export class BeatmapsetController {
     /**
@@ -312,5 +313,21 @@ export class BeatmapsetController {
         res.setHeader('Content-Type', 'application/json');
         res.setHeader('Content-Length', Buffer.byteLength(payload));
         res.end(payload);
+    }
+
+    static async getPreview(req: Request, res: Response): Promise<void> {
+        const id = parseId(req.params.id);
+        if (id === null) {
+            sendError(res, 400, 'Invalid beatmapset ID. Must be a positive number.');
+            return;
+        }
+
+        const beatmapset = await BeatmapsetService.getBeatmapset(id);
+        if (!beatmapset) {
+            sendError(res, 404, 'Beatmapset not found');
+            return;
+        }
+
+        res.type('html').send(PreviewView.renderBeatmapset(beatmapset));
     }
 }
