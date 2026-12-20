@@ -18,17 +18,38 @@ function parseDays(value: unknown): number {
 
 export class StatsController {
     /**
-     * @api {get} /api/stats Get beatmap mirror statistics
-     * @apiName stats
-     * @apiGroup Stats
-     * @apiDescription Returns stats table row.
-     * @apiSuccess {Number} beatmapset_count Total number of beatmapsets stored
-     * @apiSuccess {Number} beatmap_count Total number of individual beatmaps
-     * @apiSuccess {Number} total_size Total storage size in bytes
-     * @apiError 404 No stats found
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Example usage:
-     *     curl https://mirror.nekoha.moe/api/stats
+     * @openapi
+     * /api/stats:
+     *     get:
+     *         tags: [Stats]
+     *         summary: Get beatmap mirror statistics
+     *         description: |
+     *             Returns stats table row.
+     *
+     *             ```
+     *             curl https://mirror.nekoha.moe/api/stats
+     *             ```
+     *         responses:
+     *             200:
+     *                 description: Mirror statistics
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 beatmapset_count:
+     *                                     type: integer
+     *                                     description: Total number of beatmapsets stored
+     *                                 beatmap_count:
+     *                                     type: integer
+     *                                     description: Total number of individual beatmaps
+     *                                 total_size:
+     *                                     type: integer
+     *                                     description: Total storage size in bytes
+     *             404:
+     *                 description: No stats found
+     *             500:
+     *                 description: Internal server error
      */
     static async getStats(req: Request, res: Response): Promise<void> {
         const stats = await StatsService.getStats();
@@ -36,11 +57,30 @@ export class StatsController {
     }
 
     /**
-     * @api {get} /api/download-stats Get daily download statistics
-     * @apiName download-stats
-     * @apiGroup Stats
-     * @apiQuery {Number} [days=30] Number of past days to return
-     * @apiSuccess {Array} rows Array of { day, downloads, bytes_sent }
+     * @openapi
+     * /api/download-stats:
+     *     get:
+     *         tags: [Stats]
+     *         summary: Get daily download statistics
+     *         parameters:
+     *             -   name: days
+     *                 in: query
+     *                 required: false
+     *                 description: Number of past days to return
+     *                 schema:
+     *                     type: integer
+     *                     default: 30
+     *         responses:
+     *             200:
+     *                 description: Downloads per day
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 rows:
+     *                                     type: array
+     *                                     description: Array of { day, downloads, bytes_sent }
      */
     static async getDownloadStats(req: Request, res: Response): Promise<void> {
         const days = parseDays(req.query.days);
@@ -49,12 +89,32 @@ export class StatsController {
     }
 
     /**
-     * @api {get} /api/api-request-stats Get daily API request statistics
-     * @apiName api-request-stats
-     * @apiGroup Stats
-     * @apiDescription Requests served by this API per day, downloads not included (see /api/download-stats).
-     * @apiQuery {Number} [days=30] Number of past days to return
-     * @apiSuccess {Array} rows Array of { day, requests }
+     * @openapi
+     * /api/api-request-stats:
+     *     get:
+     *         tags: [Stats]
+     *         summary: Get daily API request statistics
+     *         description: |
+     *             Requests served by this API per day, downloads not included (see /api/download-stats).
+     *         parameters:
+     *             -   name: days
+     *                 in: query
+     *                 required: false
+     *                 description: Number of past days to return
+     *                 schema:
+     *                     type: integer
+     *                     default: 30
+     *         responses:
+     *             200:
+     *                 description: API requests per day
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 rows:
+     *                                     type: array
+     *                                     description: Array of { day, requests }
      */
     static async getApiRequestStats(req: Request, res: Response): Promise<void> {
         const days = parseDays(req.query.days);
@@ -63,11 +123,24 @@ export class StatsController {
     }
 
     /**
-     * @api {get} /api/api-requests-per-second Get live API requests per second
-     * @apiName api-requests-per-second
-     * @apiGroup Stats
-     * @apiDescription Average API requests per second over the last 10 minutes, downloads not included.
-     * @apiSuccess {Number} requests_per_second Average requests per second
+     * @openapi
+     * /api/api-requests-per-second:
+     *     get:
+     *         tags: [Stats]
+     *         summary: Get live API requests per second
+     *         description: |
+     *             Average API requests per second over the last 10 minutes, downloads not included.
+     *         responses:
+     *             200:
+     *                 description: API requests per second
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 requests_per_second:
+     *                                     type: number
+     *                                     description: Average requests per second
      */
     static async getRequestsPerSecond(req: Request, res: Response): Promise<void> {
         const requestsPerSecond = await RequestStatsService.getRequestsPerSecond();
@@ -75,13 +148,30 @@ export class StatsController {
     }
 
     /**
-     * @api {get} /api/data-served Get all time data served
-     * @apiName data-served
-     * @apiGroup Stats
-     * @apiDescription Total bytes sent to clients since tracking started, downloads and API responses.
-     * @apiSuccess {Number} download_bytes Bytes sent by beatmapset downloads
-     * @apiSuccess {Number} api_bytes Bytes sent by all other API responses
-     * @apiSuccess {Number} total_bytes download_bytes + api_bytes
+     * @openapi
+     * /api/data-served:
+     *     get:
+     *         tags: [Stats]
+     *         summary: Get all time data served
+     *         description: |
+     *             Total bytes sent to clients since tracking started, downloads and API responses.
+     *         responses:
+     *             200:
+     *                 description: Data served
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 download_bytes:
+     *                                     type: integer
+     *                                     description: Bytes sent by beatmapset downloads
+     *                                 api_bytes:
+     *                                     type: integer
+     *                                     description: Bytes sent by all other API responses
+     *                                 total_bytes:
+     *                                     type: integer
+     *                                     description: download_bytes + api_bytes
      */
     static async getDataServed(req: Request, res: Response): Promise<void> {
         const payload = await StatsService.getDataServed();
@@ -89,10 +179,22 @@ export class StatsController {
     }
 
     /**
-     * @api {get} /api/api-call-stats Get osu! API call statistics (last 6 hours, per minute)
-     * @apiName api-call-stats
-     * @apiGroup Stats
-     * @apiSuccess {Array} v2 Array of { minute, calls } for API v2
+     * @openapi
+     * /api/api-call-stats:
+     *     get:
+     *         tags: [Stats]
+     *         summary: Get osu! API call statistics (last 6 hours, per minute)
+     *         responses:
+     *             200:
+     *                 description: osu! API calls per minute
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 v2:
+     *                                     type: array
+     *                                     description: Array of { minute, calls } for API v2
      */
     static async getApiCallStats(req: Request, res: Response): Promise<void> {
         const payload = await StatsService.getApiCallStats();

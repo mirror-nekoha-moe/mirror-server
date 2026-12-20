@@ -31,17 +31,36 @@ export class MediaController {
     }
 
     /**
-     * @api {get} /api/media/:id/preview Get the audio preview
-     * @apiName media-preview
-     * @apiGroup Media
-     * @apiSampleRequest off
-     * @apiDescription Returns a 30 second mp3 preview.
-     * @apiParam {Number} id Beatmapset ID
-     * @apiSuccess {File} audio The preview (audio/mpeg)
-     * @apiError 400 Invalid beatmapset ID (must be a positive number)
-     * @apiError 404 Beatmapset not found, not downloaded, or has no audio
-     * @apiExample {curl} Example usage:
-     *     curl -O https://mirror.nekoha.moe/api/media/12345/preview
+     * @openapi
+     * /api/media/{id}/preview:
+     *     get:
+     *         tags: [Media]
+     *         summary: Get the audio preview
+     *         description: |
+     *             Returns a 30 second mp3 preview.
+     *
+     *             ```
+     *             curl -O https://mirror.nekoha.moe/api/media/12345/preview
+     *             ```
+     *         parameters:
+     *             -   name: id
+     *                 in: path
+     *                 required: true
+     *                 description: Beatmapset ID
+     *                 schema:
+     *                     type: integer
+     *         responses:
+     *             200:
+     *                 description: The preview
+     *                 content:
+     *                     audio/mpeg:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid beatmapset ID (must be a positive number)
+     *             404:
+     *                 description: Beatmapset not found, not downloaded, or has no audio
      */
     static async getPreview(req: Request, res: Response): Promise<void> {
         const osz = await MediaController.findOsz(req, res);
@@ -59,19 +78,52 @@ export class MediaController {
     }
 
     /**
-     * @api {get} /api/media/:id/audio Get the full song
-     * @apiName media-audio
-     * @apiGroup Media
-     * @apiSampleRequest off
-     * @apiDescription Returns the audio file, or a zip if the beatmapset has several songs. Needs an API key.
-     * @apiHeader {String} X-API-Key Your API key
-     * @apiParam {Number} id Beatmapset ID
-     * @apiSuccess {File} audio The song (mp3 or ogg), or a zip with all songs
-     * @apiError 400 Invalid beatmapset ID (must be a positive number)
-     * @apiError 401 Missing or invalid API key
-     * @apiError 404 Beatmapset not found, not downloaded, or has no audio
-     * @apiExample {curl} Example usage:
-     *     curl -OJ -H "X-API-Key: YOUR_KEY" https://mirror.nekoha.moe/api/media/12345/audio
+     * @openapi
+     * /api/media/{id}/audio:
+     *     get:
+     *         tags: [Media]
+     *         summary: Get the full song
+     *         description: |
+     *             Returns the audio file, or a zip if the beatmapset has several songs. Needs an API key.
+     *
+     *             ```
+     *             curl -OJ -H "X-API-Key: YOUR_KEY" https://mirror.nekoha.moe/api/media/12345/audio
+     *             ```
+     *         parameters:
+     *             -   name: id
+     *                 in: path
+     *                 required: true
+     *                 description: Beatmapset ID
+     *                 schema:
+     *                     type: integer
+     *             -   name: X-API-Key
+     *                 in: header
+     *                 required: true
+     *                 description: Your API key
+     *                 schema:
+     *                     type: string
+     *         responses:
+     *             200:
+     *                 description: The song (mp3 or ogg), or a zip with all songs
+     *                 content:
+     *                     audio/mpeg:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *                     audio/ogg:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *                     application/zip:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid beatmapset ID (must be a positive number)
+     *             401:
+     *                 description: Missing or invalid API key
+     *             404:
+     *                 description: Beatmapset not found, not downloaded, or has no audio
      */
     static async getAudio(req: Request, res: Response): Promise<void> {
         const validKey = await ApiKeyService.isValid(req.header('x-api-key'));

@@ -3,3 +3,4 @@
 /dist
 /src/.env.production
 /src/.env.development
+/openapi.json

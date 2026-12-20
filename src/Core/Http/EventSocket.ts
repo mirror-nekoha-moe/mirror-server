@@ -32,41 +32,99 @@ export class EventSocket {
     private static scoreModes = new WeakMap<WebSocket, number>();
 
     /**
-     * @api {get} /api/event osu! events (WebSocket)
-     * @apiName event
-     * @apiGroup Events
-     * @apiSampleRequest off
-     * @apiDescription Sends every osu! event as JSON. /api/ws is the same.
-     * @apiSuccess {String} source     events or beatmapset_events
-     * @apiSuccess {String} type       osu! event type
-     * @apiSuccess {Object} event      osu! event
-     * @apiSuccess {Object} beatmapset Beatmapset with beatmaps (see /api/beatmapsets/:id for structure), null for events without a beatmapset
-     * @apiExample {js} Example usage:
-     *     const ws = new WebSocket('wss://mirror.nekoha.moe/api/event');
+     * @openapi
+     * /api/event:
+     *     get:
+     *         tags: [Events]
+     *         summary: osu! events (WebSocket)
+     *         description: |
+     *             Sends every osu! event as JSON. /api/ws is the same.
+     *
+     *             ```
+     *             const ws = new WebSocket('wss://mirror.nekoha.moe/api/event');
+     *             ```
+     *         responses:
+     *             101:
+     *                 description: WebSocket connection, every message is JSON like this
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 source:
+     *                                     type: string
+     *                                     description: events or beatmapset_events
+     *                                 type:
+     *                                     type: string
+     *                                     description: osu! event type
+     *                                 event:
+     *                                     type: object
+     *                                     description: osu! event
+     *                                 beatmapset:
+     *                                     type: object
+     *                                     description: Beatmapset with beatmaps (see /api/beatmapsets/{id} for structure), null for events without a beatmapset
      */
 
     /**
-     * @api {get} /api/event/beatmapset Beatmapset events (WebSocket)
-     * @apiName eventBeatmapset
-     * @apiGroup Events
-     * @apiSampleRequest off
-     * @apiDescription Same as /api/event, only beatmapset events.
-     * @apiSuccess {String} source     events or beatmapset_events
-     * @apiSuccess {String} type       osu! event type
-     * @apiSuccess {Object} event      osu! event
-     * @apiSuccess {Object} beatmapset Beatmapset with beatmaps (see /api/beatmapsets/:id for structure)
-     * @apiExample {js} Example usage:
-     *     const ws = new WebSocket('wss://mirror.nekoha.moe/api/event/beatmapset');
+     * @openapi
+     * /api/event/beatmapset:
+     *     get:
+     *         tags: [Events]
+     *         summary: Beatmapset events (WebSocket)
+     *         description: |
+     *             Same as /api/event, only beatmapset events.
+     *
+     *             ```
+     *             const ws = new WebSocket('wss://mirror.nekoha.moe/api/event/beatmapset');
+     *             ```
+     *         responses:
+     *             101:
+     *                 description: WebSocket connection, every message is JSON like this
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 source:
+     *                                     type: string
+     *                                     description: events or beatmapset_events
+     *                                 type:
+     *                                     type: string
+     *                                     description: osu! event type
+     *                                 event:
+     *                                     type: object
+     *                                     description: osu! event
+     *                                 beatmapset:
+     *                                     type: object
+     *                                     description: Beatmapset with beatmaps (see /api/beatmapsets/{id} for structure)
      */
     /**
-     * @api {get} /api/scores osu! scores (WebSocket)
-     * @apiName scores
-     * @apiGroup Events
-     * @apiSampleRequest off
-     * @apiDescription Sends every new passed osu! score as JSON, same format as osu! api v2 /scores.
-     * @apiParam {String="osu","taiko","fruits","mania"} [mode] Only scores of this mode, all modes when left out
-     * @apiExample {js} Example usage:
-     *     const ws = new WebSocket('wss://mirror.nekoha.moe/api/scores?mode=osu');
+     * @openapi
+     * /api/scores:
+     *     get:
+     *         tags: [Events]
+     *         summary: osu! scores (WebSocket)
+     *         description: |
+     *             Sends every new passed osu! score as JSON, same format as osu! api v2 /scores.
+     *
+     *             ```
+     *             const ws = new WebSocket('wss://mirror.nekoha.moe/api/scores?mode=osu');
+     *             ```
+     *         parameters:
+     *             -   name: mode
+     *                 in: query
+     *                 required: false
+     *                 description: Only scores of this mode, all modes when left out
+     *                 schema:
+     *                     type: string
+     *                     enum:
+     *                         - osu
+     *                         - taiko
+     *                         - fruits
+     *                         - mania
+     *         responses:
+     *             101:
+     *                 description: WebSocket connection, every message is a passed score as JSON
      */
     static start(server: Server): void {
         const allEvents = new WebSocketServer({ noServer: true });

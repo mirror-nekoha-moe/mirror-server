@@ -25,22 +25,53 @@ function findBeatmapId(osuFile: OsuFile): number | null {
 
 export class FileController {
     /**
-     * @api {get} /api/beatmapsets/:id/download Download a beatmapset (.osz file)
-     * @apiName download
-     * @apiGroup File
-     * @apiSampleRequest off
-     * @apiDescription Streams the .osz archive of the beatmapset.
-     * @apiParam {Number} id Beatmapset ID
-     * @apiQuery {String} [noVideo=0] Pass noVideo=1 to strip video files from the .osz (only applied when the beatmapset actually has a video)
-     * @apiSuccess {File} .osz The beatmapset archive file (application/x-osu-beatmap-archive)
-     * @apiError 400 Invalid beatmapset ID (must be a positive number)
-     * @apiError 404 Beatmapset not found (not yet downloaded), or folder/.osz is missing
-     * @apiError 410 Beatmapset unavailable (missing audio/DMCA takedown, NOTIFY ME TO FIX THIS SET)
-     * @apiError 500 Internal server error, or archive/repack failure
-     * @apiExample {curl} Download with video (default):
-     *     curl -OJ https://mirror.nekoha.moe/api/beatmapsets/12345/download
-     * @apiExample {curl} Download without video:
-     *     curl -OJ "https://mirror.nekoha.moe/api/beatmapsets/12345/download?noVideo=1"
+     * @openapi
+     * /api/beatmapsets/{id}/download:
+     *     get:
+     *         tags: [File]
+     *         summary: Download a beatmapset (.osz file)
+     *         description: |
+     *             Streams the .osz archive of the beatmapset.
+     *
+     *             Download with video (default):
+     *             ```
+     *             curl -OJ https://mirror.nekoha.moe/api/beatmapsets/12345/download
+     *             ```
+     *
+     *             Download without video:
+     *             ```
+     *             curl -OJ "https://mirror.nekoha.moe/api/beatmapsets/12345/download?noVideo=1"
+     *             ```
+     *         parameters:
+     *             -   name: id
+     *                 in: path
+     *                 required: true
+     *                 description: Beatmapset ID
+     *                 schema:
+     *                     type: integer
+     *             -   name: noVideo
+     *                 in: query
+     *                 required: false
+     *                 description: Pass noVideo=1 to strip video files from the .osz (only applied when the beatmapset actually has a video)
+     *                 schema:
+     *                     type: string
+     *                     default: '0'
+     *         responses:
+     *             200:
+     *                 description: The beatmapset archive file
+     *                 content:
+     *                     application/x-osu-beatmap-archive:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid beatmapset ID (must be a positive number)
+     *             404:
+     *                 description: Beatmapset not found (not yet downloaded), or folder/.osz is missing
+     *             410:
+     *                 description: Beatmapset unavailable (missing audio/DMCA takedown, NOTIFY ME TO FIX THIS SET)
+     *             500:
+     *                 description: Internal server error, or archive/repack failure
      */
     static async download(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);
@@ -53,18 +84,46 @@ export class FileController {
     }
 
     /**
-     * @api {get} /b/:id Download a beatmapset by beatmap ID
-     * @apiName download-beatmap
-     * @apiGroup File
-     * @apiSampleRequest off
-     * @apiDescription Streams the .osz archive of the beatmap.
-     * @apiParam {Number} id Beatmap ID
-     * @apiQuery {String} [noVideo=0] Pass noVideo=1 to strip video files from the .osz
-     * @apiError 400 Invalid beatmap ID (must be a positive number)
-     * @apiError 404 Beatmap not found, or the beatmapset is not downloaded
-     * @apiError 410 Beatmapset unavailable (missing audio/DMCA takedown)
-     * @apiExample {curl} Download:
-     *     curl -OJ https://mirror.nekoha.moe/b/4753900
+     * @openapi
+     * /b/{id}:
+     *     get:
+     *         tags: [File]
+     *         summary: Download a beatmapset by beatmap ID
+     *         description: |
+     *             Streams the .osz archive of the beatmap.
+     *
+     *             Download:
+     *             ```
+     *             curl -OJ https://mirror.nekoha.moe/b/4753900
+     *             ```
+     *         parameters:
+     *             -   name: id
+     *                 in: path
+     *                 required: true
+     *                 description: Beatmap ID
+     *                 schema:
+     *                     type: integer
+     *             -   name: noVideo
+     *                 in: query
+     *                 required: false
+     *                 description: Pass noVideo=1 to strip video files from the .osz
+     *                 schema:
+     *                     type: string
+     *                     default: '0'
+     *         responses:
+     *             200:
+     *                 description: The beatmapset archive file
+     *                 content:
+     *                     application/x-osu-beatmap-archive:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid beatmap ID (must be a positive number)
+     *             404:
+     *                 description: Beatmap not found, or the beatmapset is not downloaded
+     *             410:
+     *                 description: Beatmapset unavailable (missing audio/DMCA takedown)
      */
     static async downloadByBeatmap(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);
@@ -83,17 +142,36 @@ export class FileController {
     }
 
     /**
-     * @api {get} /api/zip Download several beatmapsets as one zip
-     * @apiName zip
-     * @apiGroup File
-     * @apiSampleRequest off
-     * @apiDescription Streams a zip of up to 100 .osz files.
-     * @apiQuery {String} ids Comma separated beatmapset IDs
-     * @apiSuccess {File} .zip The .osz files, sets that aren't downloaded are left out
-     * @apiError 400 No valid beatmapset IDs, or more than 100
-     * @apiError 404 None of the beatmapsets are downloaded
-     * @apiExample {curl} Example usage:
-     *     curl -OJ "https://mirror.nekoha.moe/api/zip?ids=1,3,4"
+     * @openapi
+     * /api/zip:
+     *     get:
+     *         tags: [File]
+     *         summary: Download several beatmapsets as one zip
+     *         description: |
+     *             Streams a zip of up to 100 .osz files.
+     *
+     *             ```
+     *             curl -OJ "https://mirror.nekoha.moe/api/zip?ids=1,3,4"
+     *             ```
+     *         parameters:
+     *             -   name: ids
+     *                 in: query
+     *                 required: true
+     *                 description: Comma separated beatmapset IDs
+     *                 schema:
+     *                     type: string
+     *         responses:
+     *             200:
+     *                 description: The .osz files, sets that aren't downloaded are left out
+     *                 content:
+     *                     application/zip:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: No valid beatmapset IDs, or more than 100
+     *             404:
+     *                 description: None of the beatmapsets are downloaded
      */
     static async downloadZip(req: Request, res: Response): Promise<void> {
         const idsText = readQueryString(req.query.ids) ?? '';
@@ -235,43 +313,84 @@ export class FileController {
     }
 
     /**
-     * @api {get} /api/osz/:id/content Get .osz archive contents
-     * @apiName osz-content
-     * @apiGroup File
-     * @apiDescription Returns json of files inside .osz archive.
-     * @apiParam {Number} id Beatmapset ID
-     * @apiSuccess {Number} id Beatmapset ID
-     * @apiSuccess {String} file Name of the .osz file
-     * @apiSuccess {Object[]} entries List of archive entries
-     * @apiSuccess {String} entries.name File path inside archive
-     * @apiSuccess {Boolean} entries.directory Whether entry is a directory
-     * @apiSuccess {Number} entries.compressedSizeBytes Size of compressed data in bytes
-     * @apiSuccess {Number} entries.uncompressedSizeBytes Size after extraction in bytes
-     * @apiSuccess {Number} entries.crc32 CRC32 checksum of entry
-     * @apiSuccess {Number} entries.version ZIP version required to extract entry
+     * @openapi
+     * /api/osz/{id}/content:
+     *     get:
+     *         tags: [File]
+     *         summary: Get .osz archive contents
+     *         description: |
+     *             Returns json of files inside .osz archive.
      *
-     * @apiError 400 Invalid beatmapset ID (must be a positive number)
-     * @apiError 404 Beatmapset not found or no .osz file exists
-     * @apiError 500 Invalid or corrupted ZIP archive, or internal server error
-     *
-     * @apiExample {curl} Basic request:
-     *     curl -X GET https://mirror.nekoha.moe/api/osz/12345/content
-     *
-     * @apiSuccessExample {json} Success response:
-     * {
-     *   "id": 12345,
-     *   "file": "song.osz",
-     *   "entries": [
-     *     {
-     *       "name": "Audio.mp3",
-     *       "directory": false,
-     *       "compressedSizeBytes": 1234567,
-     *       "uncompressedSizeBytes": 2345678,
-     *       "crc32": 123456789,
-     *       "version": 20
-     *     }
-     *   ]
-     * }
+     *             Basic request:
+     *             ```
+     *             curl -X GET https://mirror.nekoha.moe/api/osz/12345/content
+     *             ```
+     *         parameters:
+     *             -   name: id
+     *                 in: path
+     *                 required: true
+     *                 description: Beatmapset ID
+     *                 schema:
+     *                     type: integer
+     *         responses:
+     *             200:
+     *                 description: Files inside the .osz
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 id:
+     *                                     type: integer
+     *                                     description: Beatmapset ID
+     *                                 file:
+     *                                     type: string
+     *                                     description: Name of the .osz file
+     *                                 entries:
+     *                                     type: array
+     *                                     description: List of archive entries
+     *                                     items:
+     *                                         type: object
+     *                                         properties:
+     *                                             name:
+     *                                                 type: string
+     *                                                 description: File path inside archive
+     *                                             directory:
+     *                                                 type: boolean
+     *                                                 description: Whether entry is a directory
+     *                                             compressedSizeBytes:
+     *                                                 type: integer
+     *                                                 description: Size of compressed data in bytes
+     *                                             uncompressedSizeBytes:
+     *                                                 type: integer
+     *                                                 description: Size after extraction in bytes
+     *                                             crc32:
+     *                                                 type: integer
+     *                                                 description: CRC32 checksum of entry
+     *                                             version:
+     *                                                 type: integer
+     *                                                 description: ZIP version required to extract entry
+     *                         example:
+     *                             {
+     *                               "id": 12345,
+     *                               "file": "song.osz",
+     *                               "entries": [
+     *                                 {
+     *                                   "name": "Audio.mp3",
+     *                                   "directory": false,
+     *                                   "compressedSizeBytes": 1234567,
+     *                                   "uncompressedSizeBytes": 2345678,
+     *                                   "crc32": 123456789,
+     *                                   "version": 20
+     *                                 }
+     *                               ]
+     *                             }
+     *             400:
+     *                 description: Invalid beatmapset ID (must be a positive number)
+     *             404:
+     *                 description: Beatmapset not found or no .osz file exists
+     *             500:
+     *                 description: Invalid or corrupted ZIP archive, or internal server error
      */
     static async getOszContent(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);
@@ -313,18 +432,38 @@ export class FileController {
     }
 
     /**
-     * @api {get} /api/osu/:id Get .osu file for a beatmap
-     * @apiName osu-file
-     * @apiGroup File
-     * @apiDescription Returns the raw .osu file content for a beatmap.
-     * @apiParam {Number} id Beatmap ID
-     * @apiSuccess {String} - Raw .osu file content (text/plain)
-     * @apiError 400 Invalid beatmap ID (must be a positive number)
-     * @apiError 404 .osu file not found for this beatmap
-     * @apiError 500 Invalid or corrupted zip archive
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Basic request:
-     *     curl -X GET https://mirror.nekoha.moe/api/osu/4753900
+     * @openapi
+     * /api/osu/{id}:
+     *     get:
+     *         tags: [File]
+     *         summary: Get .osu file for a beatmap
+     *         description: |
+     *             Returns the raw .osu file content for a beatmap.
+     *
+     *             Basic request:
+     *             ```
+     *             curl -X GET https://mirror.nekoha.moe/api/osu/4753900
+     *             ```
+     *         parameters:
+     *             -   name: id
+     *                 in: path
+     *                 required: true
+     *                 description: Beatmap ID
+     *                 schema:
+     *                     type: integer
+     *         responses:
+     *             200:
+     *                 description: Raw .osu file content
+     *                 content:
+     *                     text/plain:
+     *                         schema:
+     *                             type: string
+     *             400:
+     *                 description: Invalid beatmap ID (must be a positive number)
+     *             404:
+     *                 description: .osu file not found for this beatmap
+     *             500:
+     *                 description: Invalid or corrupted zip archive
      */
     static async getOsuFile(req: Request, res: Response): Promise<void> {
         const id = parseId(req.params.id);

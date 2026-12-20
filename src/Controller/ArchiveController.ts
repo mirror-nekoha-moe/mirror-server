@@ -15,21 +15,53 @@ function isValidYearAndMode(year: string, mode: string): boolean {
 
 export class ArchiveController {
     /**
-     * @api {get} /api/archive Get monthly archives
-     * @apiName archive
-     * @apiGroup Archive
-     * @apiDescription Returns all monthly archives. One zip per month and mode with every ranked, approved and loved beatmapset ranked in that month (UTC). Cached in Redis.
-     * @apiSuccess {Object[]} archives
-     * @apiSuccess {String}   archives.month            Month (YYYY-MM)
-     * @apiSuccess {String}   archives.mode             std, taiko, catch or mania
-     * @apiSuccess {String}   archives.file_name        Zip file name
-     * @apiSuccess {Number}   archives.size_gb          Size in GB
-     * @apiSuccess {Number}   archives.beatmapset_count Beatmapsets in the zip
-     * @apiSuccess {String}   archives.created_at       ISO date when the zip was built
-     * @apiSuccess {String}   archives.url              Download URL
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Example usage:
-     *     curl https://mirror.nekoha.moe/api/archive
+     * @openapi
+     * /api/archive:
+     *     get:
+     *         tags: [Archive]
+     *         summary: Get monthly archives
+     *         description: |
+     *             Returns all monthly archives. One zip per month and mode with every ranked, approved and loved beatmapset ranked in that month (UTC). Cached in Redis.
+     *
+     *             ```
+     *             curl https://mirror.nekoha.moe/api/archive
+     *             ```
+     *         responses:
+     *             200:
+     *                 description: Monthly archives
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 archives:
+     *                                     type: array
+     *                                     items:
+     *                                         type: object
+     *                                         properties:
+     *                                             month:
+     *                                                 type: string
+     *                                                 description: Month (YYYY-MM)
+     *                                             mode:
+     *                                                 type: string
+     *                                                 description: std, taiko, catch or mania
+     *                                             file_name:
+     *                                                 type: string
+     *                                                 description: Zip file name
+     *                                             size_gb:
+     *                                                 type: number
+     *                                                 description: Size in GB
+     *                                             beatmapset_count:
+     *                                                 type: integer
+     *                                                 description: Beatmapsets in the zip
+     *                                             created_at:
+     *                                                 type: string
+     *                                                 description: ISO date when the zip was built
+     *                                             url:
+     *                                                 type: string
+     *                                                 description: Download URL
+     *             500:
+     *                 description: Internal server error
      */
     static async listArchives(req: Request, res: Response): Promise<void> {
         const archives = await ArchiveService.getArchives();
@@ -37,20 +69,50 @@ export class ArchiveController {
     }
 
     /**
-     * @api {get} /api/archive/:year/:month/:mode Download a monthly archive
-     * @apiName archive-download
-     * @apiGroup Archive
-     * @apiSampleRequest off
-     * @apiDescription Streams the zip. Downloads can be paused and resumed.
-     * @apiParam {String} year  Year (YYYY)
-     * @apiParam {String} month Month (MM)
-     * @apiParam {String} mode  std, taiko, catch or mania
-     * @apiSuccess {File} .zip The archive (application/zip)
-     * @apiError 400 Invalid year, month or mode
-     * @apiError 404 Archive not found
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Example usage:
-     *     curl -OJ https://mirror.nekoha.moe/api/archive/2015/05/std
+     * @openapi
+     * /api/archive/{year}/{month}/{mode}:
+     *     get:
+     *         tags: [Archive]
+     *         summary: Download a monthly archive
+     *         description: |
+     *             Streams the zip. Downloads can be paused and resumed.
+     *
+     *             ```
+     *             curl -OJ https://mirror.nekoha.moe/api/archive/2015/05/std
+     *             ```
+     *         parameters:
+     *             -   name: year
+     *                 in: path
+     *                 required: true
+     *                 description: Year (YYYY)
+     *                 schema:
+     *                     type: string
+     *             -   name: month
+     *                 in: path
+     *                 required: true
+     *                 description: Month (MM)
+     *                 schema:
+     *                     type: string
+     *             -   name: mode
+     *                 in: path
+     *                 required: true
+     *                 description: std, taiko, catch or mania
+     *                 schema:
+     *                     type: string
+     *         responses:
+     *             200:
+     *                 description: The archive
+     *                 content:
+     *                     application/zip:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid year, month or mode
+     *             404:
+     *                 description: Archive not found
+     *             500:
+     *                 description: Internal server error
      */
     static async downloadArchive(req: Request, res: Response): Promise<void> {
         const year = req.params.year;
@@ -74,25 +136,65 @@ export class ArchiveController {
     }
 
     /**
-     * @api {get} /api/archive/yearly Get yearly archives
-     * @apiName archive-yearly
-     * @apiGroup Archive
-     * @apiDescription Returns all yearly archives with their torrents. Cached in Redis.
-     * @apiSuccess {Object[]} archives
-     * @apiSuccess {String}   archives.year             Year (YYYY)
-     * @apiSuccess {String}   archives.mode             std, taiko, catch or mania
-     * @apiSuccess {String}   archives.file_name        Zip file name
-     * @apiSuccess {Number}   archives.size             Size in bytes
-     * @apiSuccess {Number}   archives.beatmapset_count Beatmapsets in the zip
-     * @apiSuccess {String}   archives.url              Download URL
-     * @apiSuccess {String}   archives.torrent_url      .torrent download URL
-     * @apiSuccess {Number}   archives.seeds            Seeds, null if unknown
-     * @apiSuccess {Number}   archives.peers            Seeds and leechers, null if unknown
-     * @apiSuccess {Number}   archives.leechers         Leechers, null if unknown
-     * @apiSuccess {String}   archives.magnet           Magnet link, null if unknown
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Example usage:
-     *     curl https://mirror.nekoha.moe/api/archive/yearly
+     * @openapi
+     * /api/archive/yearly:
+     *     get:
+     *         tags: [Archive]
+     *         summary: Get yearly archives
+     *         description: |
+     *             Returns all yearly archives with their torrents. Cached in Redis.
+     *
+     *             ```
+     *             curl https://mirror.nekoha.moe/api/archive/yearly
+     *             ```
+     *         responses:
+     *             200:
+     *                 description: Yearly archives
+     *                 content:
+     *                     application/json:
+     *                         schema:
+     *                             type: object
+     *                             properties:
+     *                                 archives:
+     *                                     type: array
+     *                                     items:
+     *                                         type: object
+     *                                         properties:
+     *                                             year:
+     *                                                 type: string
+     *                                                 description: Year (YYYY)
+     *                                             mode:
+     *                                                 type: string
+     *                                                 description: std, taiko, catch or mania
+     *                                             file_name:
+     *                                                 type: string
+     *                                                 description: Zip file name
+     *                                             size:
+     *                                                 type: integer
+     *                                                 description: Size in bytes
+     *                                             beatmapset_count:
+     *                                                 type: integer
+     *                                                 description: Beatmapsets in the zip
+     *                                             url:
+     *                                                 type: string
+     *                                                 description: Download URL
+     *                                             torrent_url:
+     *                                                 type: string
+     *                                                 description: .torrent download URL
+     *                                             seeds:
+     *                                                 type: integer
+     *                                                 description: Seeds, null if unknown
+     *                                             peers:
+     *                                                 type: integer
+     *                                                 description: Seeds and leechers, null if unknown
+     *                                             leechers:
+     *                                                 type: integer
+     *                                                 description: Leechers, null if unknown
+     *                                             magnet:
+     *                                                 type: string
+     *                                                 description: Magnet link, null if unknown
+     *             500:
+     *                 description: Internal server error
      */
     static async listYearlyArchives(req: Request, res: Response): Promise<void> {
         const archives = await ArchiveService.getYearlyArchives();
@@ -100,19 +202,44 @@ export class ArchiveController {
     }
 
     /**
-     * @api {get} /api/archive/:year/:mode Download a yearly archive
-     * @apiName archive-yearly-download
-     * @apiGroup Archive
-     * @apiSampleRequest off
-     * @apiDescription Streams the zip. Downloads can be paused and resumed.
-     * @apiParam {String} year Year (YYYY)
-     * @apiParam {String} mode std, taiko, catch or mania
-     * @apiSuccess {File} .zip The archive (application/zip)
-     * @apiError 400 Invalid year or mode
-     * @apiError 404 Archive not found
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Example usage:
-     *     curl -OJ https://mirror.nekoha.moe/api/archive/2015/std
+     * @openapi
+     * /api/archive/{year}/{mode}:
+     *     get:
+     *         tags: [Archive]
+     *         summary: Download a yearly archive
+     *         description: |
+     *             Streams the zip. Downloads can be paused and resumed.
+     *
+     *             ```
+     *             curl -OJ https://mirror.nekoha.moe/api/archive/2015/std
+     *             ```
+     *         parameters:
+     *             -   name: year
+     *                 in: path
+     *                 required: true
+     *                 description: Year (YYYY)
+     *                 schema:
+     *                     type: string
+     *             -   name: mode
+     *                 in: path
+     *                 required: true
+     *                 description: std, taiko, catch or mania
+     *                 schema:
+     *                     type: string
+     *         responses:
+     *             200:
+     *                 description: The archive
+     *                 content:
+     *                     application/zip:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid year or mode
+     *             404:
+     *                 description: Archive not found
+     *             500:
+     *                 description: Internal server error
      */
     static async downloadYearlyArchive(req: Request, res: Response): Promise<void> {
         const year = req.params.year;
@@ -128,19 +255,44 @@ export class ArchiveController {
     }
 
     /**
-     * @api {get} /api/archive/:year/:mode/torrent Get a yearly archive torrent file
-     * @apiName archive-yearly-torrent
-     * @apiGroup Archive
-     * @apiSampleRequest off
-     * @apiDescription Sends the .torrent for the yearly archive.
-     * @apiParam {String} year Year (YYYY)
-     * @apiParam {String} mode std, taiko, catch or mania
-     * @apiSuccess {File} .torrent The torrent file (application/x-bittorrent)
-     * @apiError 400 Invalid year or mode
-     * @apiError 404 Torrent not found
-     * @apiError 500 Internal server error
-     * @apiExample {curl} Example usage:
-     *     curl -OJ https://mirror.nekoha.moe/api/archive/2015/std/torrent
+     * @openapi
+     * /api/archive/{year}/{mode}/torrent:
+     *     get:
+     *         tags: [Archive]
+     *         summary: Get a yearly archive torrent file
+     *         description: |
+     *             Sends the .torrent for the yearly archive.
+     *
+     *             ```
+     *             curl -OJ https://mirror.nekoha.moe/api/archive/2015/std/torrent
+     *             ```
+     *         parameters:
+     *             -   name: year
+     *                 in: path
+     *                 required: true
+     *                 description: Year (YYYY)
+     *                 schema:
+     *                     type: string
+     *             -   name: mode
+     *                 in: path
+     *                 required: true
+     *                 description: std, taiko, catch or mania
+     *                 schema:
+     *                     type: string
+     *         responses:
+     *             200:
+     *                 description: The torrent file
+     *                 content:
+     *                     application/x-bittorrent:
+     *                         schema:
+     *                             type: string
+     *                             format: binary
+     *             400:
+     *                 description: Invalid year or mode
+     *             404:
+     *                 description: Torrent not found
+     *             500:
+     *                 description: Internal server error
      */
     static async getYearlyTorrent(req: Request, res: Response): Promise<void> {
         const year = req.params.year;

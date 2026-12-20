@@ -9,7 +9,7 @@
         "dev": "NODE_ENV=development ts-node -r tsconfig-paths/register src/Index.ts",
         "clean": "rimraf dist",
         "typecheck": "tsc --noEmit",
-        "doc": "npx apidoc-markdown -i src/ -o README.MD"
+        "openapi": "swagger-jsdoc -d openapi.yaml 'src/**/*.ts' -o openapi.json"
     },
     "dependencies": {
         "archiver": "^8.0.0",
@@ -31,9 +31,8 @@
         "@types/pg": "^8.15.6",
         "@types/ws": "^8.18.2",
         "@types/yauzl": "^3.4.0",
-        "apidoc": "^1.2.0",
-        "apidoc-markdown": "^7.3.2",
         "rimraf": "^6.0.1",
+        "swagger-jsdoc": "^6.3.0",
         "ts-node": "^10.9.2",
         "typescript": "^5.9.3"
     }
