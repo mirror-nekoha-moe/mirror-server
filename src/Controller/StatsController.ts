@@ -76,11 +76,19 @@ export class StatsController {
      *                 content:
      *                     application/json:
      *                         schema:
-     *                             type: object
-     *                             properties:
-     *                                 rows:
-     *                                     type: array
-     *                                     description: Array of { day, downloads, bytes_sent }
+     *                             type: array
+     *                             items:
+     *                                 type: object
+     *                                 properties:
+     *                                     day:
+     *                                         type: string
+     *                                         description: ISO date of the day
+     *                                     downloads:
+     *                                         type: string
+     *                                         description: Downloads on that day
+     *                                     bytes_sent:
+     *                                         type: string
+     *                                         description: Bytes sent on that day
      */
     static async getDownloadStats(req: Request, res: Response): Promise<void> {
         const days = parseDays(req.query.days);
@@ -110,11 +118,16 @@ export class StatsController {
      *                 content:
      *                     application/json:
      *                         schema:
-     *                             type: object
-     *                             properties:
-     *                                 rows:
-     *                                     type: array
-     *                                     description: Array of { day, requests }
+     *                             type: array
+     *                             items:
+     *                                 type: object
+     *                                 properties:
+     *                                     day:
+     *                                         type: string
+     *                                         description: Date of the day (YYYY-MM-DD)
+     *                                     requests:
+     *                                         type: string
+     *                                         description: API requests on that day
      */
     static async getApiRequestStats(req: Request, res: Response): Promise<void> {
         const days = parseDays(req.query.days);
@@ -194,7 +207,16 @@ export class StatsController {
      *                             properties:
      *                                 v2:
      *                                     type: array
-     *                                     description: Array of { minute, calls } for API v2
+     *                                     description: Calls per minute for API v2
+     *                                     items:
+     *                                         type: object
+     *                                         properties:
+     *                                             minute:
+     *                                                 type: string
+     *                                                 description: ISO date of the minute
+     *                                             calls:
+     *                                                 type: integer
+     *                                                 description: osu! API calls in that minute
      */
     static async getApiCallStats(req: Request, res: Response): Promise<void> {
         const payload = await StatsService.getApiCallStats();
