@@ -85,64 +85,6 @@ export class FileController {
 
     /**
      * @openapi
-     * /b/{id}:
-     *     get:
-     *         tags: [File]
-     *         summary: Download a beatmapset by beatmap ID
-     *         description: |
-     *             Streams the .osz archive of the beatmap.
-     *
-     *             Download:
-     *             ```
-     *             curl -OJ https://mirror.nekoha.moe/b/4753900
-     *             ```
-     *         parameters:
-     *             -   name: id
-     *                 in: path
-     *                 required: true
-     *                 description: Beatmap ID
-     *                 schema:
-     *                     type: integer
-     *             -   name: noVideo
-     *                 in: query
-     *                 required: false
-     *                 description: Pass noVideo=1 to strip video files from the .osz
-     *                 schema:
-     *                     type: string
-     *                     default: '0'
-     *         responses:
-     *             200:
-     *                 description: The beatmapset archive file
-     *                 content:
-     *                     application/x-osu-beatmap-archive:
-     *                         schema:
-     *                             type: string
-     *                             format: binary
-     *             400:
-     *                 description: Invalid beatmap ID (must be a positive number)
-     *             404:
-     *                 description: Beatmap not found, or the beatmapset is not downloaded
-     *             410:
-     *                 description: Beatmapset unavailable (missing audio/DMCA takedown)
-     */
-    static async downloadByBeatmap(req: Request, res: Response): Promise<void> {
-        const id = parseId(req.params.id);
-        if (id === null) {
-            sendError(res, 400, 'Invalid beatmap ID. Must be a positive number.');
-            return;
-        }
-
-        const beatmap = await BeatmapRepository.getById(id);
-        if (!beatmap) {
-            sendError(res, 404, 'Beatmap not found');
-            return;
-        }
-
-        await FileController.sendBeatmapset(Number(beatmap.beatmapset_id), req, res);
-    }
-
-    /**
-     * @openapi
      * /api/zip:
      *     get:
      *         tags: [File]
