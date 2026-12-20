@@ -153,7 +153,20 @@ export class BeatmapsetRepository {
             nullsOrder = '';
         }
 
-        let orderSql = `${filters.sortColumn} ${filters.sortDirection} ${nullsOrder}`;
+        let sortSql = filters.sortColumn;
+        if (filters.sortColumn === 'difficulty') {
+            // min for asc and max for desc like osu!
+            let aggregate = 'MAX';
+            if (filters.sortDirection === 'ASC') {
+                aggregate = 'MIN';
+            }
+            sortSql = `(
+                SELECT ${aggregate}(bm.difficulty_rating) FROM ${beatmapTable} bm
+                WHERE bm.beatmapset_id = ${beatmapsetTable}.id
+            )`;
+        }
+
+        let orderSql = `${sortSql} ${filters.sortDirection} ${nullsOrder}`;
         if (filters.fuzzy) {
             orderSql = `${similarities.join(' + ')} DESC, ${orderSql}`;
         }

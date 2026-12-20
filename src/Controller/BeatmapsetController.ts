@@ -94,7 +94,7 @@ export class BeatmapsetController {
      *             -   name: sort
      *                 in: query
      *                 required: false
-     *                 description: 'Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty, size, plays, rating'
+     *                 description: 'Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty, diffs, size, plays, rating. Also takes the osu! format like ranked_desc'
      *                 schema:
      *                     type: string
      *             -   name: order
@@ -114,6 +114,42 @@ export class BeatmapsetController {
      *                 in: query
      *                 required: false
      *                 description: 'Comma-separated mode filter: osu, taiko, fruits, mania'
+     *                 schema:
+     *                     type: string
+     *             -   name: m
+     *                 in: query
+     *                 required: false
+     *                 description: 'osu! mode: 0 osu, 1 taiko, 2 fruits, 3 mania'
+     *                 schema:
+     *                     type: integer
+     *             -   name: s
+     *                 in: query
+     *                 required: false
+     *                 description: 'osu! status: any, ranked (ranked and approved), loved, qualified, pending, wip, graveyard'
+     *                 schema:
+     *                     type: string
+     *             -   name: g
+     *                 in: query
+     *                 required: false
+     *                 description: osu! genre ID
+     *                 schema:
+     *                     type: integer
+     *             -   name: l
+     *                 in: query
+     *                 required: false
+     *                 description: osu! language ID
+     *                 schema:
+     *                     type: integer
+     *             -   name: e
+     *                 in: query
+     *                 required: false
+     *                 description: 'osu! extras: video, storyboard, dot separated'
+     *                 schema:
+     *                     type: string
+     *             -   name: c
+     *                 in: query
+     *                 required: false
+     *                 description: 'osu! general: spotlights, featured_artists, dot separated'
      *                 schema:
      *                     type: string
      *             -   name: id

@@ -28,11 +28,14 @@ const SORT_COLUMNS = new Map<string, string>([
     ,['ranked', 'ranked_date']
     ,['submitted', 'submitted_date']
     ,['favourites', 'favourite_count']
-    ,['difficulty', 'beatmap_count']
+    ,['difficulty', 'difficulty']
+    ,['diffs', 'beatmap_count']
     ,['size', 'file_size']
     ,['plays', 'playcount']
     ,['rating', 'rating']
 ]);
+
+const OSU_MODES = ['osu', 'taiko', 'fruits', 'mania'];
 
 // [query param, table, column, value type]
 const BOOL_PARAMS: [string, 'set' | 'beatmap', string, 'bool' | 'exists' | 'dmca'][] = [
@@ -345,6 +348,43 @@ export class SearchService {
             }
         }
 
+        const osuMode = parseIntOrNull(query.m);
+        if (osuMode !== null && osuMode >= 0 && osuMode < OSU_MODES.length) {
+            modeList.push(OSU_MODES[osuMode]);
+        }
+
+        const osuStatus = readQueryString(query.s);
+        if (osuStatus === 'ranked') {
+            statusList.push('ranked', 'approved');
+        } else if (osuStatus !== undefined) {
+            statusList.push(osuStatus);
+        }
+
+        const genre = parseIntOrNull(query.g);
+        if (genre !== null) {
+            setConditions.push({ column: 'genre_id', operator: '=', value: genre });
+        }
+        const language = parseIntOrNull(query.l);
+        if (language !== null) {
+            setConditions.push({ column: 'language_id', operator: '=', value: language });
+        }
+
+        const extras = (readQueryString(query.e) ?? '').split('.');
+        if (extras.includes('video')) {
+            setConditions.push({ column: 'video', operator: '=', value: true });
+        }
+        if (extras.includes('storyboard')) {
+            setConditions.push({ column: 'storyboard', operator: '=', value: true });
+        }
+
+        const general = (readQueryString(query.c) ?? '').split('.');
+        if (general.includes('spotlights')) {
+            setConditions.push({ column: 'spotlight', operator: '=', value: true });
+        }
+        if (general.includes('featured_artists')) {
+            setConditions.push({ column: 'track_id', operator: '=', value: true, kind: 'exists' });
+        }
+
         // downloaded=any turns this off
         if (query.downloaded === undefined) {
             setConditions.push({ column: 'downloaded', operator: '=', value: true });
@@ -410,14 +450,20 @@ export class SearchService {
             }
         }
 
+        const sortParts = (readQueryString(query.sort) ?? '').split('_');
+        const sort = sortParts[0];
+        let order = readQueryString(query.order);
+        if (sortParts.length === 2) {
+            order = sortParts[1];
+        }
+
         let sortColumn = 'last_updated';
-        const sort = readQueryString(query.sort);
-        if (sort !== undefined && SORT_COLUMNS.has(sort)) {
+        if (SORT_COLUMNS.has(sort)) {
             sortColumn = SORT_COLUMNS.get(sort)!;
         }
 
         let sortDirection: 'ASC' | 'DESC' = 'DESC';
-        if (query.order === 'asc') {
+        if (order === 'asc') {
             sortDirection = 'ASC';
         }
 
