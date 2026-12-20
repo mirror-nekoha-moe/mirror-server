@@ -13,23 +13,21 @@ export function registerRoutes(app: Express): void {
     // keep lookup and search above :id
     app.get('/api/beatmaps/lookup', handle(BeatmapController.getBeatmapByChecksum, 'Failed to fetch beatmap'));
     app.get('/api/beatmaps/:id', handle(BeatmapController.getBeatmap, 'Failed to fetch beatmap'));
-    app.get('/api/beatmap/:id', handle(BeatmapController.getBeatmap, 'Failed to fetch beatmap'));
     app.get('/api/beatmapsets/search', handle(BeatmapsetController.search, 'Failed to search beatmapsets'));
-    app.get('/api/search', handle(BeatmapsetController.search, 'Failed to search beatmapsets'));
     app.get('/api/beatmapsets/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
-    app.get('/api/beatmapset/:id', handle(BeatmapsetController.getBeatmapset, 'Failed to fetch beatmapset'));
     app.get('/api/osz/:id', handle(BeatmapsetController.getOszSize, 'Failed to fetch beatmapset'));
     app.get('/api/oszFull', handle(BeatmapsetController.getAllOszSizes, 'Failed to fetch beatmapset'));
     app.get('/api/preview/beatmapset/:id', handle(BeatmapsetController.getPreview, 'Failed to fetch beatmapset'));
 
     // Files
     app.get('/api/beatmapsets/:id/download', handle(FileController.download, 'Failed to download beatmapset'));
-    app.get('/api/download/:id', handle(FileController.download, 'Failed to download beatmapset'));
     app.get('/api/osz/:id/content', handle(FileController.getOszContent, 'Internal server error'));
     app.get('/api/osu/:id', handle(FileController.getOsuFile, 'Internal server error'));
     app.get('/api/zip', handle(FileController.downloadZip, 'Failed to build zip'));
     app.get('/d/:id', handle(FileController.download, 'Failed to download beatmapset'));
-    app.get('/b/:id', handle(FileController.downloadByBeatmap, 'Failed to download beatmapset'));
+
+    app.get('/beatmaps/:id', handle(BeatmapController.redirectToPage, 'Failed to fetch beatmap'));
+    app.get('/b/:id', handle(BeatmapController.redirectToPage, 'Failed to fetch beatmap'));
 
     // Media
     app.get('/api/media/:id/preview', handle(MediaController.getPreview, 'Failed to fetch preview'));

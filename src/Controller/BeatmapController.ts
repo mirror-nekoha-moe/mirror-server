@@ -100,4 +100,20 @@ export class BeatmapController {
 
         res.json(beatmap);
     }
+
+    static async redirectToPage(req: Request, res: Response): Promise<void> {
+        const id = parseId(req.params.id);
+        if (id === null) {
+            sendError(res, 400, 'Invalid beatmap ID. Must be a positive number.');
+            return;
+        }
+
+        const beatmap = await BeatmapService.getBeatmap(id);
+        if (!beatmap) {
+            sendError(res, 404, 'Beatmap not found');
+            return;
+        }
+
+        res.redirect(301, `/beatmapsets/${beatmap.beatmapset_id}#${beatmap.mode}/${id}`);
+    }
 }
