@@ -160,9 +160,13 @@ export class BeatmapsetRepository {
             if (filters.sortDirection === 'ASC') {
                 aggregate = 'MIN';
             }
+            let modeSql = '';
+            if (filters.modes.length > 0) {
+                modeSql = `AND bm.mode = ANY(${addParam(filters.modes)})`;
+            }
             sortSql = `(
                 SELECT ${aggregate}(bm.difficulty_rating) FROM ${beatmapTable} bm
-                WHERE bm.beatmapset_id = ${beatmapsetTable}.id
+                WHERE bm.beatmapset_id = ${beatmapsetTable}.id AND bm.convert IS NOT TRUE ${modeSql}
             )`;
         }
 

@@ -32,6 +32,7 @@ export interface SearchFilters {
     fuzzy: boolean;
     statuses: string[];
     modeColumns: string[];
+    modes: string[];
     setConditions: SearchCondition[];
     beatmapConditions: SearchCondition[];
     sortColumn: string;

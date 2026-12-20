@@ -41,8 +41,8 @@ const OSU_MODES = ['osu', 'taiko', 'fruits', 'mania'];
 const BOOL_PARAMS: [string, 'set' | 'beatmap', string, 'bool' | 'exists' | 'dmca'][] = [
     ['video', 'set', 'video', 'bool']
     ,['storyboard', 'set', 'storyboard', 'bool']
-    ,['nsfw', 'set', 'nsfw', 'bool']
     ,['spotlight', 'set', 'spotlight', 'bool']
+    ,['featured', 'set', 'track_id', 'exists']
     ,['scoreable', 'set', 'is_scoreable', 'bool']
     ,['unavailable', 'set', 'download_disabled', 'bool']
     ,['dmca', 'set', 'more_information', 'dmca']
@@ -385,6 +385,11 @@ export class SearchService {
             setConditions.push({ column: 'track_id', operator: '=', value: true, kind: 'exists' });
         }
 
+        // nsfw=true includes nsfw like osu!
+        if (query.nsfw === 'false') {
+            setConditions.push({ column: 'nsfw', operator: '=', value: false });
+        }
+
         // downloaded=any turns this off
         if (query.downloaded === undefined) {
             setConditions.push({ column: 'downloaded', operator: '=', value: true });
@@ -443,10 +448,17 @@ export class SearchService {
 
         // fruits and catch are the same column
         const modeColumns = new Set<string>();
+        const modes = [];
         for (const mode of modeList) {
             const column = MODE_COLUMNS.get(mode);
-            if (column) {
-                modeColumns.add(column);
+            if (!column) {
+                continue;
+            }
+            modeColumns.add(column);
+            if (mode === 'catch') {
+                modes.push('fruits');
+            } else {
+                modes.push(mode);
             }
         }
 
@@ -457,7 +469,7 @@ export class SearchService {
             order = sortParts[1];
         }
 
-        let sortColumn = 'last_updated';
+        let sortColumn = 'ranked_date';
         if (SORT_COLUMNS.has(sort)) {
             sortColumn = SORT_COLUMNS.get(sort)!;
         }
@@ -477,6 +489,7 @@ export class SearchService {
             fuzzy: false,
             statuses,
             modeColumns: Array.from(modeColumns),
+            modes,
             setConditions,
             beatmapConditions,
             sortColumn,

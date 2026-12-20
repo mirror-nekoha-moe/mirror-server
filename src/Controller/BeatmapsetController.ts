@@ -97,6 +97,7 @@ export class BeatmapsetController {
      *                 description: 'Sort field: id, title, artist, creator, bpm, updated, ranked, submitted, favourites, difficulty, diffs, size, plays, rating. Also takes the osu! format like ranked_desc'
      *                 schema:
      *                     type: string
+     *                     default: ranked
      *             -   name: order
      *                 in: query
      *                 required: false
@@ -179,13 +180,19 @@ export class BeatmapsetController {
      *             -   name: nsfw
      *                 in: query
      *                 required: false
-     *                 description: true or false
+     *                 description: false hides nsfw maps, true or empty includes them
      *                 schema:
      *                     type: string
      *             -   name: spotlight
      *                 in: query
      *                 required: false
      *                 description: true or false
+     *                 schema:
+     *                     type: string
+     *             -   name: featured
+     *                 in: query
+     *                 required: false
+     *                 description: Featured artist track, true or false
      *                 schema:
      *                     type: string
      *             -   name: scoreable
