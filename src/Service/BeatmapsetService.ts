@@ -4,6 +4,7 @@ import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
 import { BeatmapRepository } from '@Repository/BeatmapRepository';
 import { BeatmapsetView, BeatmapsetJson } from '@View/BeatmapsetView';
 import { OszSizeRow } from '@Model/BeatmapsetModel';
+import { BeatmapRow } from '@Model/BeatmapModel';
 
 export class BeatmapsetService {
     private static cacheKey(id: number): string {
@@ -29,6 +30,27 @@ export class BeatmapsetService {
         const beatmapset = BeatmapsetView.render(row, beatmapRows);
         await BeatmapsetService.setCachedBeatmapset(id, beatmapset);
         return beatmapset;
+    }
+
+    static async getBeatmapsets(ids: number[]): Promise<BeatmapsetJson[]> {
+        const rows = await BeatmapsetRepository.getByIds(ids);
+        const beatmapRows = await BeatmapRepository.getByBeatmapsetIds(ids);
+
+        const beatmapsBySet = new Map<string, BeatmapRow[]>();
+        for (const beatmapRow of beatmapRows) {
+            const setId = String(beatmapRow.beatmapset_id);
+            if (!beatmapsBySet.has(setId)) {
+                beatmapsBySet.set(setId, []);
+            }
+            beatmapsBySet.get(setId)!.push(beatmapRow);
+        }
+
+        const beatmapsets = [];
+        for (const row of rows) {
+            const beatmaps = beatmapsBySet.get(String(row.id)) ?? [];
+            beatmapsets.push(BeatmapsetView.render(row, beatmaps));
+        }
+        return beatmapsets;
     }
 
     static async getOszSize(id: number): Promise<OszSizeRow | null> {

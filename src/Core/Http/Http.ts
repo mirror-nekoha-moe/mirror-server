@@ -30,6 +30,17 @@ export function parseId(value: string): number | null {
     return id;
 }
 
+export function parseIds(text: string): number[] {
+    const ids: number[] = [];
+    for (const part of text.split(',')) {
+        const id = parseId(part);
+        if (id !== null && !ids.includes(id)) {
+            ids.push(id);
+        }
+    }
+    return ids;
+}
+
 export function readQueryString(value: unknown): string | undefined {
     if (value === undefined) {
         return undefined;

@@ -2,7 +2,7 @@ import fs from 'fs';
 import { Request, Response } from 'express';
 import { ZipArchive } from 'archiver';
 import { Environment } from '@Bootstrap/Environment';
-import { parseId, readQueryString, sendError } from '@Core/Http/Http';
+import { parseId, parseIds, readQueryString, sendError } from '@Core/Http/Http';
 import { BeatmapsetRepository } from '@Repository/BeatmapsetRepository';
 import { BeatmapRepository } from '@Repository/BeatmapRepository';
 import { StorageService } from '@Service/StorageService';
@@ -117,13 +117,7 @@ export class FileController {
      */
     static async downloadZip(req: Request, res: Response): Promise<void> {
         const idsText = readQueryString(req.query.ids) ?? '';
-        const ids: number[] = [];
-        for (const part of idsText.split(',')) {
-            const id = parseId(part);
-            if (id !== null && !ids.includes(id)) {
-                ids.push(id);
-            }
-        }
+        const ids = parseIds(idsText);
         if (ids.length === 0) {
             sendError(res, 400, 'No valid beatmapset IDs');
             return;

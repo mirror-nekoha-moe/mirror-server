@@ -1,8 +1,11 @@
 import { Request, Response } from 'express';
-import { parseId, sendError } from '@Core/Http/Http';
+import { parseId, parseIds, sendError } from '@Core/Http/Http';
 import { BeatmapsetService } from '@Service/BeatmapsetService';
 import { SearchService } from '@Service/SearchService';
 import { PreviewView } from '@View/PreviewView';
+
+// we could move that into env maybe? meh idk
+const MAX_LOOKUP_SETS = 100;
 
 export class BeatmapsetController {
     /**
@@ -17,13 +20,18 @@ export class BeatmapsetController {
      *             ```
      *             curl https://mirror.nekoha.moe/api/beatmapsets/12345
      *             ```
+     *
+     *             Up to 100 comma separated IDs return { beatmapsets: [...] }, missing ones are left out.
+     *             ```
+     *             curl https://mirror.nekoha.moe/api/beatmapsets/1,2,3
+     *             ```
      *         parameters:
      *             -   name: id
      *                 in: path
      *                 required: true
-     *                 description: Beatmapset ID
+     *                 description: Beatmapset ID, or comma separated IDs
      *                 schema:
-     *                     type: integer
+     *                     type: string
      *         responses:
      *             200:
      *                 description: Beatmapset
@@ -39,6 +47,22 @@ export class BeatmapsetController {
      *                 description: Internal server error
      */
     static async getBeatmapset(req: Request, res: Response): Promise<void> {
+        if (req.params.id.includes(',')) {
+            const ids = parseIds(req.params.id);
+            if (ids.length === 0) {
+                sendError(res, 400, 'No valid beatmapset IDs');
+                return;
+            }
+            if (ids.length > MAX_LOOKUP_SETS) {
+                sendError(res, 400, `At most ${MAX_LOOKUP_SETS} beatmapsets per request`);
+                return;
+            }
+
+            const beatmapsets = await BeatmapsetService.getBeatmapsets(ids);
+            res.json({ beatmapsets });
+            return;
+        }
+
         const id = parseId(req.params.id);
         if (id === null) {
             sendError(res, 400, 'Invalid beatmapset ID. Must be a positive number.');
