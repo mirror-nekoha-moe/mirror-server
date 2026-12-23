@@ -237,6 +237,9 @@ import { toRanked, toNum, toIso, toGenre, toLanguage } from '@View/Format';
  *                             type: boolean
  *                         file_size:
  *                             type: integer
+ *                         last_sync:
+ *                             type: string
+ *                             description: last time the set was synced from osu!
  *                         mode_osu_count:
  *                             type: integer
  *                         mode_taiko_count:
@@ -246,6 +249,7 @@ import { toRanked, toNum, toIso, toGenre, toLanguage } from '@View/Format';
  *                         mode_mania_count:
  *                             type: integer
  */
+
 // osu! api v2 shape plus our own mirror block
 export class BeatmapsetView {
     static render(row: BeatmapsetRow, beatmapRows: BeatmapRow[] = []) {
@@ -281,6 +285,7 @@ export class BeatmapsetView {
                 downloaded_last_updated: toIso(row.downloaded_last_updated),
                 download_disabled: row.download_disabled,
                 file_size: toNum(row.file_size),
+                last_sync: toIso(row.last_sync),
                 mode_osu_count: toNum(row.mode_osu_count),
                 mode_taiko_count: toNum(row.mode_taiko_count),
                 mode_fruits_count: toNum(row.mode_fruits_count),
