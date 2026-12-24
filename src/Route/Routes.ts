@@ -7,6 +7,7 @@ import { MediaController } from '@Controller/MediaController';
 import { ArchiveController } from '@Controller/ArchiveController';
 import { StatsController } from '@Controller/StatsController';
 import { AuthController } from '@Controller/AuthController';
+import { UserTagController } from '@Controller/UserTagController';
 
 export function registerRoutes(app: Express): void {
     // Metadata
@@ -18,6 +19,7 @@ export function registerRoutes(app: Express): void {
     app.get('/api/osz/:id', handle(BeatmapsetController.getOszSize, 'Failed to fetch beatmapset'));
     app.get('/api/oszFull', handle(BeatmapsetController.getAllOszSizes, 'Failed to fetch beatmapset'));
     app.get('/api/preview/beatmapset/:id', handle(BeatmapsetController.getPreview, 'Failed to fetch beatmapset'));
+    app.get('/api/tags', handle(UserTagController.getUserTags, 'Failed to fetch tags'));
 
     // Files
     app.get('/api/beatmapsets/:id/download', handle(FileController.download, 'Failed to download beatmapset'));
