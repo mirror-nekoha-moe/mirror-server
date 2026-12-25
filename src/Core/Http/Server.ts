@@ -3,6 +3,7 @@ import cors from 'cors';
 import { Environment } from '@Bootstrap/Environment';
 import { registerRoutes } from '@Route/Routes';
 import { RequestStatsService } from '@Service/RequestStatsService';
+import { ApiRequestLogService } from '@Service/ApiRequestLogService';
 import { LogWriter } from '@Core/Logging/LogWriter';
 import { EventSocket } from '@Core/Http/EventSocket';
 
@@ -46,12 +47,13 @@ function clientIp(req: Request): string {
 }
 
 function logRequest(req: Request, res: Response, next: NextFunction): void {
-    const isApi = req.path.startsWith('/api/');
-    if (!isApi || UNLOGGED_PATHS.has(req.path)) {
+    if (UNLOGGED_PATHS.has(req.path)) {
         next();
         return;
     }
 
+    const isApi = req.path.startsWith('/api/');
+    const createdAt = new Date();
     const start = Date.now();
     let latencyMs = 0;
 
@@ -63,14 +65,40 @@ function logRequest(req: Request, res: Response, next: NextFunction): void {
     } as typeof res.writeHead;
 
     res.on('close', () => {
-        LogWriter.write({
-            ip: clientIp(req),
+        const ip = clientIp(req);
+        const durationMs = Date.now() - start;
+
+        if (isApi) {
+            LogWriter.write({
+                ip: ip,
+                method: req.method,
+                url: req.originalUrl,
+                status: res.statusCode,
+                latencyMs: latencyMs,
+                durationMs: durationMs,
+                userAgent: req.header('user-agent') ?? '-',
+            });
+        }
+
+        let route: string | null = null;
+        if (req.route) {
+            route = req.route.path;
+        }
+
+        ApiRequestLogService.add({
+            created_at: createdAt,
+            ip: ip,
             method: req.method,
-            url: req.originalUrl,
+            route: route,
+            path: req.path,
+            params: req.params,
+            query: req.query,
             status: res.statusCode,
-            latencyMs: latencyMs,
-            durationMs: Date.now() - start,
-            userAgent: req.header('user-agent') ?? '-',
+            latency_ms: latencyMs,
+            duration_ms: durationMs,
+            bytes: responseSize(res),
+            user_agent: req.header('user-agent') ?? null,
+            referer: req.header('referer') ?? null,
         });
     });
     next();
@@ -87,6 +115,7 @@ export class HttpServer {
 
         registerRoutes(app);
         RequestStatsService.start();
+        ApiRequestLogService.start();
 
         const server = app.listen(Environment.env.PORT, () => {
             console.log(`Mirror API server listening on port ${Environment.env.PORT} with PID=${process.pid}`);

@@ -7,6 +7,7 @@ async function startPrimary(): Promise<void> {
     const { BeatmapsetEventService } = await import('@Service/BeatmapsetEventService');
     const { ScoreEventService } = await import('@Service/ScoreEventService');
     const { MetricsServer } = await import('@Core/Http/MetricsServer');
+    const { ApiRequestLogService } = await import('@Service/ApiRequestLogService');
 
     console.log(`[ mirror-server - v${process.env.npm_package_version} ]`);
     console.log(`Primary process ${process.pid}`);
@@ -26,6 +27,7 @@ async function startPrimary(): Promise<void> {
     BeatmapsetEventService.start();
     ScoreEventService.start();
     MetricsServer.start();
+    ApiRequestLogService.startCleanup();
 
 }
 
