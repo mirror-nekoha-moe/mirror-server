@@ -1,6 +1,6 @@
 {
     "name": "mirror-server",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "description": "API server for nekoha mirror",
     "main": "dist/Index.js",
     "scripts": {

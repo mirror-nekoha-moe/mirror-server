@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
     title: mirror.nekoha.moe REST API
-    version: 4.0.0
+    version: 4.1.0
     description: REST API documentation for mirror.nekoha.moe
 servers:
     -   url: https://mirror.nekoha.moe
