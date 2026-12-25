@@ -105,7 +105,7 @@ export class BeatmapsetController {
      *             -   name: q
      *                 in: query
      *                 required: false
-     *                 description: 'Search text, can have filters like stars>=6 or ranked>=2015 Keys: stars, ar, cs, od, hp, length, drain, circles, sliders, spinners, combo, passes, map, diff, md5, id, user, track, pack, bpm, plays, favourites, diffs, rating, size, genre, language, submitted, ranked, updated, title, artist, creator, tags, source, status, mode'
+     *                 description: 'Search text, can have filters like stars>=6 or ranked>=2015 Keys: stars, ar, cs, od, hp, length, drain, circles, sliders, spinners, combo, passes, map, diff, md5, id, user, track, pack, bpm, plays, favourites, diffs, rating, size, genre, language, submitted, ranked, updated, title, artist, creator, tags, tag, source, status, mode'
      *                 schema:
      *                     type: string
      *             -   name: page

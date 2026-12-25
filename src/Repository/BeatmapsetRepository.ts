@@ -40,6 +40,14 @@ function conditionSql(column: string, condition: SearchCondition, addParam: (val
         return `${column} ? ${placeholder}`;
     }
 
+    if (condition.kind === 'tag') {
+        const placeholder = addParam(value);
+        if (condition.operator === '!=') {
+            return `(${column} @> ${placeholder}::jsonb) IS NOT TRUE`;
+        }
+        return `${column} @> ${placeholder}::jsonb`;
+    }
+
     if (typeof value === 'string') {
         const placeholder = addParam(`%${value}%`);
         if (condition.operator === '!=') {

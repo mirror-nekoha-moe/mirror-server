@@ -52,7 +52,7 @@ const BOOL_PARAMS: [string, 'set' | 'beatmap', string, 'bool' | 'exists' | 'dmca
 ];
 
 // [table, column, value type]
-const SEARCH_KEYS = new Map<string, ['set' | 'beatmap', string, 'number' | 'date' | 'array' | 'text']>([
+const SEARCH_KEYS = new Map<string, ['set' | 'beatmap', string, 'number' | 'date' | 'array' | 'text' | 'tag']>([
     ['id', ['set', 'id', 'number']]
     ,['user', ['set', 'user_id', 'number']]
     ,['track', ['set', 'track_id', 'number']]
@@ -72,6 +72,7 @@ const SEARCH_KEYS = new Map<string, ['set' | 'beatmap', string, 'number' | 'date
     ,['artist', ['set', 'artist', 'text']]
     ,['creator', ['set', 'creator', 'text']]
     ,['tags', ['set', 'tags', 'text']]
+    ,['tag', ['set', 'related_tags', 'tag']]
     ,['source', ['set', 'source', 'text']]
     ,['map', ['beatmap', 'id', 'number']]
     ,['stars', ['beatmap', 'difficulty_rating', 'number']]
@@ -258,6 +259,13 @@ function keyConditions(key: string, operator: SearchOperator, valueText: string)
     }
     if (type === 'array') {
         return [{ column, operator, value: valueText.toUpperCase(), kind: 'array' }];
+    }
+    if (type === 'tag') {
+        let tag: object = { name: valueText.toLowerCase() };
+        if (/^\d+$/.test(valueText)) {
+            tag = { id: Number(valueText) };
+        }
+        return [{ column, operator, value: JSON.stringify([tag]), kind: 'tag' }];
     }
     return [{ column, operator, value: valueText }];
 }
