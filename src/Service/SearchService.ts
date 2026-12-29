@@ -231,7 +231,7 @@ function numberValue(key: string, text: string): number | null {
     }
     if (key === 'size') {
         // MB
-        return number * 1024 * 1024;
+        return number * 1000 * 1000;
     }
     return number;
 }
