@@ -3,7 +3,7 @@ import { ApiKeyRow } from '@Model/ApiKeyModel';
 import { ApiKeyView } from '@View/ApiKeyView';
 
 export class UserView {
-    static render(user: OsuUser, apiKeyRows: ApiKeyRow[]) {
+    static render(user: OsuUser, apiKeyRows: ApiKeyRow[], giveawayEntered: boolean) {
         const apiKeys = [];
         for (const row of apiKeyRows) {
             apiKeys.push(ApiKeyView.render(row));
@@ -14,6 +14,7 @@ export class UserView {
             username: user.username,
             avatar_url: user.avatar_url,
             api_keys: apiKeys,
+            giveaway_entered: giveawayEntered,
         };
     }
 }

@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto';
 import { CookieOptions, Request, Response } from 'express';
 import { parseId, readCookie, readQueryString, sendError } from '@Core/Http/Http';
 import { ApiKeyService, MAX_API_KEYS } from '@Service/ApiKeyService';
+import { GiveawayService } from '@Service/GiveawayService';
 import { OsuAuthService, OsuUser } from '@Service/OsuAuthService';
 import { SessionService, SESSION_TTL_SECONDS } from '@Service/SessionService';
 import { UserService } from '@Service/UserService';
@@ -77,7 +78,19 @@ export class AuthController {
         }
 
         const apiKeys = await ApiKeyService.getKeys(user.id);
-        res.json(UserView.render(user, apiKeys));
+        const giveawayEntered = await GiveawayService.isEntered(user.id);
+        res.json(UserView.render(user, apiKeys, giveawayEntered));
+    }
+
+    static async enterGiveaway(req: Request, res: Response): Promise<void> {
+        const user = await getSessionUser(req);
+        if (!user) {
+            sendError(res, 401, 'Not logged in');
+            return;
+        }
+
+        await GiveawayService.enter(user);
+        res.status(204).end();
     }
 
     static async generateApiKey(req: Request, res: Response): Promise<void> {

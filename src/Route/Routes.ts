@@ -58,4 +58,5 @@ export function registerRoutes(app: Express): void {
     app.post('/api/auth/logout', handle(AuthController.logout, 'Failed to log out'));
     app.post('/api/auth/api-keys', handle(AuthController.generateApiKey, 'Failed to generate API key'));
     app.delete('/api/auth/api-keys/:id', handle(AuthController.deleteApiKey, 'Failed to delete API key'));
+    app.post('/api/auth/giveaway', handle(AuthController.enterGiveaway, 'Failed to enter giveaway'));
 }
