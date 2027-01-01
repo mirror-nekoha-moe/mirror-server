@@ -19,6 +19,7 @@ const REQUIRED_VARS = [
     'TABLE_BEATMAP',
     'TABLE_STATS',
     'TABLE_ARCHIVE',
+    'TABLE_COLLECTION',
 
     // Redis
     'REDIS_HOST',
@@ -31,6 +32,7 @@ const REQUIRED_VARS = [
     // Settings
     'STORAGE_DIR',
     'ARCHIVE_DIR',
+    'COLLECTION_DIR',
     'MEDIA_DIR',
     'LOG_DIR',
     'PORT',
@@ -54,6 +56,7 @@ export interface EnvType {
     TABLE_BEATMAP: string;
     TABLE_STATS: string;
     TABLE_ARCHIVE: string;
+    TABLE_COLLECTION: string;
 
     REDIS_HOST: string;
     REDIS_PORT: number;
@@ -64,6 +67,7 @@ export interface EnvType {
 
     STORAGE_DIR: string;
     ARCHIVE_DIR: string;
+    COLLECTION_DIR: string;
     MEDIA_DIR: string;
     LOG_DIR: string;
     STREAM_CHUNK_SIZE_KB: number;
@@ -128,6 +132,7 @@ export class Environment {
             TABLE_BEATMAP: readString('TABLE_BEATMAP'),
             TABLE_STATS: readString('TABLE_STATS'),
             TABLE_ARCHIVE: readString('TABLE_ARCHIVE'),
+            TABLE_COLLECTION: readString('TABLE_COLLECTION'),
 
             REDIS_HOST: readString('REDIS_HOST'),
             REDIS_PORT: readNumber('REDIS_PORT', 6379),
@@ -138,6 +143,7 @@ export class Environment {
 
             STORAGE_DIR: readString('STORAGE_DIR'),
             ARCHIVE_DIR: readString('ARCHIVE_DIR'),
+            COLLECTION_DIR: readString('COLLECTION_DIR'),
             MEDIA_DIR: readString('MEDIA_DIR'),
             LOG_DIR: readString('LOG_DIR'),
             STREAM_CHUNK_SIZE_KB: readNumber('STREAM_CHUNK_SIZE_KB', 4096),
