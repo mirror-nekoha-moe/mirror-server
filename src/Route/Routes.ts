@@ -5,6 +5,7 @@ import { BeatmapsetController } from '@Controller/BeatmapsetController';
 import { FileController } from '@Controller/FileController';
 import { MediaController } from '@Controller/MediaController';
 import { ArchiveController } from '@Controller/ArchiveController';
+import { CollectionController } from '@Controller/CollectionController';
 import { StatsController } from '@Controller/StatsController';
 import { AuthController } from '@Controller/AuthController';
 import { UserTagController } from '@Controller/UserTagController';
@@ -42,6 +43,11 @@ export function registerRoutes(app: Express): void {
     // keep above the monthly route
     app.get('/api/archive/:year/:mode/torrent', handle(ArchiveController.getYearlyTorrent, 'Failed to fetch torrent file'));
     app.get('/api/archive/:year/:month/:mode', handle(ArchiveController.downloadArchive, 'Failed to download archive'));
+
+    // Collections
+    app.get('/api/collection', handle(CollectionController.listCollections, 'Failed to fetch collections'));
+    app.get('/api/collection/all', handle(CollectionController.downloadAllCollections, 'Failed to download collection'));
+    app.get('/api/collection/:year/:format', handle(CollectionController.downloadCollection, 'Failed to download collection'));
 
     // Stats
     app.get('/api/stats', handle(StatsController.getStats, 'Failed to fetch stats'));
