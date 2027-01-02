@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 import { CookieOptions, Request, Response } from 'express';
+import { Environment } from '@Bootstrap/Environment';
 import { parseId, readCookie, readQueryString, sendError } from '@Core/Http/Http';
 import { ApiKeyService, MAX_API_KEYS } from '@Service/ApiKeyService';
 import { GiveawayService } from '@Service/GiveawayService';
@@ -79,7 +80,7 @@ export class AuthController {
 
         const apiKeys = await ApiKeyService.getKeys(user.id);
         const giveawayEntered = await GiveawayService.isEntered(user.id);
-        res.json(UserView.render(user, apiKeys, giveawayEntered));
+        res.json(UserView.render(user, apiKeys, giveawayEntered, user.id === Environment.env.ADMIN_OSU_UID));
     }
 
     static async enterGiveaway(req: Request, res: Response): Promise<void> {
