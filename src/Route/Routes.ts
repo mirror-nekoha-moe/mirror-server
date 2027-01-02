@@ -9,6 +9,7 @@ import { CollectionController } from '@Controller/CollectionController';
 import { StatsController } from '@Controller/StatsController';
 import { AuthController } from '@Controller/AuthController';
 import { UserTagController } from '@Controller/UserTagController';
+import { AdminController } from '@Controller/AdminController';
 
 export function registerRoutes(app: Express): void {
     // Metadata
@@ -65,4 +66,9 @@ export function registerRoutes(app: Express): void {
     app.post('/api/auth/api-keys', handle(AuthController.generateApiKey, 'Failed to generate API key'));
     app.delete('/api/auth/api-keys/:id', handle(AuthController.deleteApiKey, 'Failed to delete API key'));
     app.post('/api/auth/giveaway', handle(AuthController.enterGiveaway, 'Failed to enter giveaway'));
+
+    // Admin
+    app.get('/api/admin/logs', handle(AdminController.getLogs, 'Failed to fetch logs'));
+    app.get('/api/admin/tasks', handle(AdminController.getTasks, 'Failed to fetch tasks'));
+    app.post('/api/admin/tasks', handle(AdminController.runTask, 'Failed to run task'));
 }
