@@ -1,7 +1,9 @@
 import { MirrorLogRepository } from '@Repository/MirrorLogRepository';
 import { TaskQueueRepository } from '@Repository/TaskQueueRepository';
+import { TaskStatusRepository } from '@Repository/TaskStatusRepository';
 import { MirrorLogView, MirrorLogJson } from '@View/MirrorLogView';
 import { TaskQueueView, TaskQueueJson, TaskDefinitionJson } from '@View/TaskQueueView';
+import { TaskStatusView, TaskStatusJson } from '@View/TaskStatusView';
 
 const LOG_LIMIT = 300;
 const TASK_LIMIT = 50;
@@ -16,7 +18,7 @@ export class AdminService {
         return logs;
     }
 
-    static async getTasks(): Promise<{ definitions: TaskDefinitionJson[]; queue: TaskQueueJson[] }> {
+    static async getTasks(): Promise<{ definitions: TaskDefinitionJson[]; queue: TaskQueueJson[]; runners: TaskStatusJson[] }> {
         const definitionRows = await TaskQueueRepository.getDefinitions();
         const definitions = [];
         for (const row of definitionRows) {
@@ -29,7 +31,13 @@ export class AdminService {
             queue.push(TaskQueueView.render(row));
         }
 
-        return { definitions, queue };
+        const statusRows = await TaskStatusRepository.getAll();
+        const runners = [];
+        for (const row of statusRows) {
+            runners.push(TaskStatusView.render(row));
+        }
+
+        return { definitions, queue, runners };
     }
 
     static async runTask(task: string, params: Record<string, unknown>): Promise<void> {
